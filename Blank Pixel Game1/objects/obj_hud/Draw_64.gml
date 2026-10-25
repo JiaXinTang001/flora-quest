@@ -275,9 +275,9 @@ if (variable_instance_exists(id, "season_banner_timer") && season_banner_timer >
 }
 
 // -------------------------------------------------------------
-// 2. DISCOVERY NOTIFICATION POPUP
+// 2. DISCOVERY NOTIFICATION POPUP (Subtle Backup Toast)
 // -------------------------------------------------------------
-if (variable_global_exists("toast_timer") && global.toast_timer > 0) {
+if (variable_global_exists("toast_timer") && global.toast_timer > 0 && !global.journal_auto_active && !global.journal_open) {
     global.toast_timer -= 1;
     
     var _toast_alpha = min(global.toast_timer / 30, 1.0);
@@ -303,88 +303,518 @@ if (variable_global_exists("toast_timer") && global.toast_timer > 0) {
 }
 
 // -------------------------------------------------------------
-// 3. FULLSCREEN VINTAGE BOTANICAL JOURNAL OVERLAY
+// 2B. AUTO JOURNAL DISCOVERY MODAL (Opens automatically on plant survey)
 // -------------------------------------------------------------
-if (variable_global_exists("journal_open") && global.journal_open) {
-    // Page flipping input
-    if (keyboard_check_pressed(ord("A")) || keyboard_check_pressed(vk_left)) {
-        journal_page = max(0, journal_page - 1);
-    }
-    if (keyboard_check_pressed(ord("D")) || keyboard_check_pressed(vk_right)) {
-        journal_page = min(3, journal_page + 1);
-    }
-    
-    // Dim background
-    draw_set_alpha(0.72);
+if (variable_global_exists("journal_auto_active") && global.journal_auto_active) {
+    // Dim background vignette
+    draw_set_alpha(0.78);
     draw_set_color(c_black);
     draw_rectangle(0, 0, _gw, _gh, false);
     draw_set_alpha(1.0);
     
-    // Center book sprite
     var _cx = _gw / 2;
     var _cy = _gh / 2;
-    var _spr = book_sprites[journal_page];
+    var _mw = 860;
+    var _mh = 530;
     
-    draw_sprite_ext(_spr, 0, _cx, _cy, 1.8, 1.8, 0, c_white, 1.0);
+    var _entry = scr_get_plant_catalog_entry(global.journal_auto_id);
+    if (_entry == noone) {
+        _entry = {
+            id: global.journal_auto_id,
+            name: "Botanical Specimen",
+            latin: "Plantae silvatica",
+            season_name: "Overworld",
+            season_num: 1,
+            general_use: "A newly surveyed woodland flora.",
+            hidden_use: "Contains secret ethnobotanical compounds under study.",
+            fact: "Specimen cataloged into personal field herbarium.",
+            exp: 50
+        };
+    }
     
-    // Journal text formatting
-    var _page_flora = catalogs[journal_page];
-    var _current_season_title = _s_names[journal_page];
+    // Outer leather journal book cover
+    draw_set_color(make_color_rgb(58, 38, 24)); // Rich dark antique leather
+    draw_roundrect(_cx - (_mw / 2) - 8, _cy - (_mh / 2) - 8, _cx + (_mw / 2) + 8, _cy + (_mh / 2) + 8, false);
     
-    // Header
+    // Gilded leather tooling border
+    draw_set_color(make_color_rgb(195, 150, 60));
+    draw_roundrect(_cx - (_mw / 2) - 5, _cy - (_mh / 2) - 5, _cx + (_mw / 2) + 5, _cy + (_mh / 2) + 5, true);
+    
+    // Main Parchment Folio base
+    draw_set_color(make_color_rgb(250, 244, 230)); // Warm vintage cream vellum
+    draw_roundrect(_cx - (_mw / 2), _cy - (_mh / 2), _cx + (_mw / 2), _cy + (_mh / 2), false);
+    
+    // Inner parchment accent border
+    draw_set_color(make_color_rgb(220, 205, 175));
+    draw_roundrect(_cx - (_mw / 2) + 6, _cy - (_mh / 2) + 6, _cx + (_mw / 2) - 6, _cy + (_mh / 2) - 6, true);
+    
+    // Central Spine Division
+    draw_set_color(make_color_rgb(210, 195, 170));
+    draw_line_width(_cx - 130, _cy - (_mh / 2) + 60, _cx - 130, _cy + (_mh / 2) - 40, 2);
+    
+    // ---------------------------------------------------------
+    // Top Scholarly Ribbon
+    // ---------------------------------------------------------
+    var _is_new = global.journal_auto_is_new;
+    var _ribbon_col = _is_new ? make_color_rgb(30, 72, 45) : make_color_rgb(28, 52, 85);
+    draw_set_color(_ribbon_col);
+    draw_roundrect(_cx - (_mw / 2) + 12, _cy - (_mh / 2) + 12, _cx + (_mw / 2) - 12, _cy - (_mh / 2) + 56, false);
+    
+    draw_set_color(make_color_rgb(215, 175, 65));
+    draw_roundrect(_cx - (_mw / 2) + 12, _cy - (_mh / 2) + 12, _cx + (_mw / 2) - 12, _cy - (_mh / 2) + 56, true);
+    
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_color(make_color_rgb(255, 238, 175));
+    var _title_text = _is_new ? "✦ NEW BOTANICAL DISCOVERY INSCRIBED IN JOURNAL ✦" : "🌿 BOTANICAL FIELD SPECIMEN REVIEWED 🌿";
+    draw_text_transformed(_cx, _cy - (_mh / 2) + 26, _title_text, 1.15, 1.15, 0);
+    
+    draw_set_color(make_color_rgb(215, 235, 220));
+    var _sub_text = _is_new ? ("Penning field observations into Herbarium • +" + string(_entry.exp) + " Research EXP Awarded") : "Consulting Herbarium Field Records • Specimen Observations Verified";
+    draw_text(_cx, _cy - (_mh / 2) + 44, _sub_text);
+    
+    // ---------------------------------------------------------
+    // Left Page: Specimen Sketch & Taxonomy Mounting (Width: 260px)
+    // ---------------------------------------------------------
+    var _lx = _cx - (_mw / 2) + 24;
+    var _ly = _cy - (_mh / 2) + 68;
+    var _lw = 240;
+    
+    // Specimen canvas card
+    draw_set_color(make_color_rgb(242, 235, 218));
+    draw_roundrect(_lx, _ly, _lx + _lw, _ly + 160, false);
+    draw_set_color(make_color_rgb(195, 175, 140));
+    draw_roundrect(_lx, _ly, _lx + _lw, _ly + 160, true);
+    
+    // Specimen illustration with soft shadow
+    draw_set_color(c_black);
+    draw_set_alpha(0.2);
+    draw_ellipse(_lx + (_lw / 2) - 22, _ly + 120, _lx + (_lw / 2) + 22, _ly + 130, false);
+    draw_set_alpha(1.0);
+    
+    scr_draw_plant_icon(_entry.id, _lx + (_lw / 2), _ly + 75, 1.6);
+    
+    // Specimen sparkles
+    var _spk_ang = current_time * 0.004;
+    draw_set_color(make_color_rgb(255, 225, 110));
+    draw_circle(_lx + (_lw / 2) + cos(_spk_ang) * 32, _ly + 75 + sin(_spk_ang) * 22, 2.5, false);
+    draw_circle(_lx + (_lw / 2) - cos(_spk_ang * 1.3) * 28, _ly + 75 - sin(_spk_ang * 1.3) * 20, 2.0, false);
+    
+    // Specimen Title & Latin Name
     draw_set_halign(fa_center);
     draw_set_valign(fa_top);
-    draw_set_color(make_color_rgb(50, 30, 20)); // Antique dark sepia ink
+    draw_set_color(make_color_rgb(25, 20, 15)); // Deep dark ink
+    draw_text_transformed(_lx + (_lw / 2), _ly + 172, _entry.name, 1.3, 1.3, 0);
     
-    // Left Page Title
-    draw_text(_cx - 130, _cy - 140, "BOTANICAL HERBARIUM");
-    draw_set_color(make_color_rgb(100, 70, 50));
-    draw_text(_cx - 130, _cy - 120, "Volume " + string(journal_page + 1) + " • " + _current_season_title);
+    draw_set_color(make_color_rgb(125, 75, 35)); // Warm gold-sepia Latin
+    draw_text(_lx + (_lw / 2), _ly + 200, "(" + _entry.latin + ")");
     
-    // Right Page Title
-    draw_set_color(make_color_rgb(50, 30, 20));
-    draw_text(_cx + 130, _cy - 140, "FIELD SPECIMENS");
-    draw_set_color(make_color_rgb(100, 70, 50));
-    draw_text(_cx + 130, _cy - 120, "Observation Notes");
+    // Season Tag Pill
+    var _pill_y = _ly + 228;
+    draw_set_color(make_color_rgb(230, 222, 205));
+    draw_roundrect(_lx + 15, _pill_y, _lx + _lw - 15, _pill_y + 24, false);
+    draw_set_color(make_color_rgb(175, 155, 125));
+    draw_roundrect(_lx + 15, _pill_y, _lx + _lw - 15, _pill_y + 24, true);
     
-    // Draw 4 Flora entries (Entries 0 & 1 on Left Page, Entries 2 & 3 on Right Page)
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_color(make_color_rgb(70, 50, 30));
+    draw_text(_lx + (_lw / 2), _pill_y + 12, _entry.season_name + " Season  •  Level " + string(_entry.season_num));
+    
+    // Official Seal Badge
+    var _seal_y = _ly + 268;
+    draw_set_color(make_color_rgb(38, 95, 52));
+    draw_roundrect(_lx + 15, _seal_y, _lx + _lw - 15, _seal_y + 36, false);
+    draw_set_color(make_color_rgb(215, 185, 75));
+    draw_roundrect(_lx + 15, _seal_y, _lx + _lw - 15, _seal_y + 36, true);
+    
+    draw_set_color(make_color_rgb(245, 245, 215));
+    draw_text(_lx + (_lw / 2), _seal_y + 18, "✓ INSCRIBED IN HERBARIUM");
+    
+    // ---------------------------------------------------------
+    // Right Page: Inscribed Botanical Data (Width: 515px)
+    // ---------------------------------------------------------
+    var _rx = _cx - 105;
+    var _ry = _cy - (_mh / 2) + 66;
+    var _rw = 515;
+    
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     
-    for (var i = 0; i < array_length(_page_flora); i++) {
-        var _p = _page_flora[i];
-        var _is_found = (ds_list_find_index(global.herbarium_discovered, _p.id) != -1);
+    // Inscribing quill indicator header
+    draw_set_color(make_color_rgb(115, 65, 30));
+    draw_text(_rx + 4, _ry + 2, "✒ Botanist's Field Observations:");
+    
+    // --- 1. General Usage Section ---
+    var _box1_y = _ry + 24;
+    var _box1_h = 86;
+    draw_set_color(make_color_rgb(243, 237, 224));
+    draw_roundrect(_rx, _box1_y, _rx + _rw, _box1_y + _box1_h, false);
+    draw_set_color(make_color_rgb(205, 190, 165));
+    draw_roundrect(_rx, _box1_y, _rx + _rw, _box1_y + _box1_h, true);
+    
+    // Header tag
+    draw_set_color(make_color_rgb(38, 55, 75));
+    draw_roundrect(_rx + 8, _box1_y + 6, _rx + 230, _box1_y + 24, false);
+    draw_set_color(make_color_rgb(240, 240, 245));
+    draw_text(_rx + 16, _box1_y + 9, "❖ GENERAL & PRACTICAL USE");
+    
+    // Body Text (High Contrast Dark Ink)
+    draw_set_color(make_color_rgb(25, 20, 15));
+    draw_text_ext(_rx + 14, _box1_y + 32, _entry.general_use, 18, _rw - 28);
+    
+    // --- 2. Hidden Ethnobotanical & Medicinal Secrets ---
+    var _box2_y = _box1_y + _box1_h + 12;
+    var _box2_h = 100;
+    // Highlighted antique parchment with warm gold tint
+    draw_set_color(make_color_rgb(255, 248, 230));
+    draw_roundrect(_rx, _box2_y, _rx + _rw, _box2_y + _box2_h, false);
+    draw_set_color(make_color_rgb(215, 165, 55)); // Warm gold border
+    draw_roundrect(_rx, _box2_y, _rx + _rw, _box2_y + _box2_h, true);
+    draw_roundrect(_rx + 1, _box2_y + 1, _rx + _rw - 1, _box2_y + _box2_h - 1, true);
+    
+    // Header tag
+    draw_set_color(make_color_rgb(125, 45, 25)); // Deep amber wine
+    draw_roundrect(_rx + 8, _box2_y + 6, _rx + 295, _box2_y + 24, false);
+    draw_set_color(make_color_rgb(255, 235, 190));
+    draw_text(_rx + 16, _box2_y + 9, "★ HIDDEN ETHNOBOTANICAL SECRET");
+    
+    // Body Text (High Contrast Dark Ink)
+    draw_set_color(make_color_rgb(20, 15, 10));
+    draw_text_ext(_rx + 14, _box2_y + 32, _entry.hidden_use, 18, _rw - 28);
+    
+    // --- 3. Botanical / Ecological Field Fact ---
+    var _box3_y = _box2_y + _box2_h + 12;
+    var _box3_h = 86;
+    draw_set_color(make_color_rgb(243, 237, 224));
+    draw_roundrect(_rx, _box3_y, _rx + _rw, _box3_y + _box3_h, false);
+    draw_set_color(make_color_rgb(205, 190, 165));
+    draw_roundrect(_rx, _box3_y, _rx + _rw, _box3_y + _box3_h, true);
+    
+    // Header tag
+    draw_set_color(make_color_rgb(45, 75, 45));
+    draw_roundrect(_rx + 8, _box3_y + 6, _rx + 245, _box3_y + 24, false);
+    draw_set_color(make_color_rgb(235, 245, 230));
+    draw_text(_rx + 16, _box3_y + 9, "❖ TAXONOMY & FIELD FACT");
+    
+    // Body Text
+    draw_set_color(make_color_rgb(25, 20, 15));
+    draw_text_ext(_rx + 14, _box3_y + 32, _entry.fact, 18, _rw - 28);
+    
+    // ---------------------------------------------------------
+    // Bottom Action Prompt Bar
+    // ---------------------------------------------------------
+    var _prompt_y = _cy + (_mh / 2) - 22;
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    
+    var _close_hint = "[Space / E / Enter / Esc] Close & Continue Exploring   |   [J] Open Full Compendium";
+    var _ch_w = string_width(_close_hint) + 28;
+    
+    draw_set_color(make_color_rgb(35, 30, 24));
+    draw_roundrect(_cx - (_ch_w / 2), _prompt_y - 12, _cx + (_ch_w / 2), _prompt_y + 12, false);
+    draw_set_color(make_color_rgb(215, 180, 65));
+    draw_roundrect(_cx - (_ch_w / 2), _prompt_y - 12, _cx + (_ch_w / 2), _prompt_y + 12, true);
+    
+    draw_set_color(make_color_rgb(255, 240, 180));
+    draw_text(_cx, _prompt_y, _close_hint);
+}
+
+// -------------------------------------------------------------
+// 3. FULLSCREEN VINTAGE BOTANICAL JOURNAL COMPENDIUM [J]
+// -------------------------------------------------------------
+if (variable_global_exists("journal_open") && global.journal_open && !global.journal_auto_active) {
+    // Navigation Input
+    if (keyboard_check_pressed(ord("A")) || keyboard_check_pressed(vk_left)) {
+        journal_page = (journal_page - 1 + 4) % 4;
+    }
+    if (keyboard_check_pressed(ord("D")) || keyboard_check_pressed(vk_right)) {
+        journal_page = (journal_page + 1) % 4;
+    }
+    if (keyboard_check_pressed(ord("1"))) journal_page = 0;
+    if (keyboard_check_pressed(ord("2"))) journal_page = 1;
+    if (keyboard_check_pressed(ord("3"))) journal_page = 2;
+    if (keyboard_check_pressed(ord("4"))) journal_page = 3;
+    
+    if (keyboard_check_pressed(ord("W")) || keyboard_check_pressed(vk_up)) {
+        journal_selected_idx = (journal_selected_idx - 1 + 4) % 4;
+    }
+    if (keyboard_check_pressed(ord("S")) || keyboard_check_pressed(vk_down)) {
+        journal_selected_idx = (journal_selected_idx + 1) % 4;
+    }
+    
+    // Dim background
+    draw_set_alpha(0.82);
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, _gw, _gh, false);
+    draw_set_alpha(1.0);
+    
+    var _cx = _gw / 2;
+    var _cy = _gh / 2;
+    var _mw = 940;
+    var _mh = 580;
+    
+    // Outer leather journal cover
+    draw_set_color(make_color_rgb(52, 34, 20));
+    draw_roundrect(_cx - (_mw / 2) - 8, _cy - (_mh / 2) - 8, _cx + (_mw / 2) + 8, _cy + (_mh / 2) + 8, false);
+    draw_set_color(make_color_rgb(195, 150, 60));
+    draw_roundrect(_cx - (_mw / 2) - 5, _cy - (_mh / 2) - 5, _cx + (_mw / 2) + 5, _cy + (_mh / 2) + 5, true);
+    
+    // Main Parchment Folio base
+    draw_set_color(make_color_rgb(250, 244, 230));
+    draw_roundrect(_cx - (_mw / 2), _cy - (_mh / 2), _cx + (_mw / 2), _cy + (_mh / 2), false);
+    draw_set_color(make_color_rgb(220, 205, 175));
+    draw_roundrect(_cx - (_mw / 2) + 6, _cy - (_mh / 2) + 6, _cx + (_mw / 2) - 6, _cy + (_mh / 2) - 6, true);
+    
+    // Center Book Spine
+    draw_set_color(make_color_rgb(215, 198, 172));
+    draw_line_width(_cx - 60, _cy - (_mh / 2) + 60, _cx - 60, _cy + (_mh / 2) - 40, 2);
+    
+    // ---------------------------------------------------------
+    // Top Season Navigation Tabs (4 distinct tabs)
+    // ---------------------------------------------------------
+    var _tab_w = (_mw - 32) / 4;
+    var _tab_y = _cy - (_mh / 2) + 12;
+    var _tab_h = 36;
+    var _season_titles = ["Spring Herbarium", "Summer Herbarium", "Autumn Herbarium", "Winter Herbarium"];
+    var _season_sub = ["Level 1 Flora", "Level 2 Flora", "Level 3 Flora", "Level 4 Flora"];
+    var _season_cols = [
+        make_color_rgb(45, 95, 55),
+        make_color_rgb(165, 110, 25),
+        make_color_rgb(155, 60, 30),
+        make_color_rgb(40, 75, 115)
+    ];
+    
+    for (var t = 0; t < 4; t++) {
+        var _tx = _cx - (_mw / 2) + 16 + (t * _tab_w);
+        var _is_act = (t == journal_page);
         
-        var _ex = (i < 2) ? (_cx - 235) : (_cx + 35);
-        var _ey = (i % 2 == 0) ? (_cy - 95) : (_cy + 18);
-        var _wrap_w = 195;
-        
-        if (_is_found) {
-            draw_set_color(make_color_rgb(35, 85, 35)); // Forest green
-            draw_text(_ex, _ey, "✓ " + _p.name);
+        if (_is_act) {
+            draw_set_color(_season_cols[t]);
+            draw_roundrect(_tx + 2, _tab_y, _tx + _tab_w - 2, _tab_y + _tab_h, false);
+            draw_set_color(make_color_rgb(255, 220, 95));
+            draw_roundrect(_tx + 2, _tab_y, _tx + _tab_w - 2, _tab_y + _tab_h, true);
+            draw_line_width(_tx + 4, _tab_y + _tab_h, _tx + _tab_w - 4, _tab_y + _tab_h, 3);
             
-            draw_set_color(make_color_rgb(110, 80, 50)); // Latin name
-            draw_text(_ex, _ey + 14, "(" + _p.latin + ")");
-            
-            draw_set_color(make_color_rgb(30, 45, 75)); // General usage
-            draw_text_ext(_ex, _ey + 28, "• Uses: " + _p.general_use, 11, _wrap_w);
-            
-            draw_set_color(make_color_rgb(95, 35, 20)); // Hidden usage
-            draw_text_ext(_ex, _ey + 62, "• Hidden: " + _p.hidden_use, 11, _wrap_w);
+            draw_set_halign(fa_center);
+            draw_set_valign(fa_middle);
+            draw_set_color(make_color_rgb(255, 245, 210));
+            draw_text(_tx + (_tab_w / 2), _tab_y + 14, "[" + string(t + 1) + "] " + _season_titles[t]);
+            draw_set_color(make_color_rgb(220, 240, 225));
+            draw_text(_tx + (_tab_w / 2), _tab_y + 27, _season_sub[t]);
         } else {
-            draw_set_color(make_color_rgb(130, 115, 100)); // Faded charcoal
-            draw_text(_ex, _ey, "? ? ? Undiscovered Specimen");
+            draw_set_color(make_color_rgb(235, 226, 210));
+            draw_roundrect(_tx + 2, _tab_y, _tx + _tab_w - 2, _tab_y + _tab_h, false);
+            draw_set_color(make_color_rgb(195, 180, 155));
+            draw_roundrect(_tx + 2, _tab_y, _tx + _tab_w - 2, _tab_y + _tab_h, true);
             
-            draw_set_color(make_color_rgb(150, 135, 120));
-            draw_text_ext(_ex, _ey + 20, "Explore the wilds during " + _current_season_title + " to log this flora and unlock its uses.", 13, _wrap_w);
+            draw_set_halign(fa_center);
+            draw_set_valign(fa_middle);
+            draw_set_color(make_color_rgb(95, 80, 65));
+            draw_text(_tx + (_tab_w / 2), _tab_y + 18, "[" + string(t + 1) + "] " + _season_titles[t]);
         }
     }
     
-    // Bottom Controls Banner
+    // ---------------------------------------------------------
+    // Left Page: Seasonal Species Index (Width: 380px)
+    // ---------------------------------------------------------
+    var _lx = _cx - (_mw / 2) + 20;
+    var _ly = _cy - (_mh / 2) + 60;
+    var _lw = 380;
+    
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(make_color_rgb(60, 40, 25));
+    draw_text_transformed(_lx + 4, _ly, "SPECIES INDEX: " + string_upper(_season_titles[journal_page]), 1.1, 1.1, 0);
+    draw_set_color(make_color_rgb(120, 95, 75));
+    draw_text(_lx + 4, _ly + 20, "Use [W / S] to select a specimen for observation");
+    
+    var _cat = catalogs[journal_page];
+    var _cards_start_y = _ly + 42;
+    var _card_h = 80;
+    var _card_gap = 12;
+    
+    for (var i = 0; i < 4; i++) {
+        var _p = _cat[i];
+        var _is_found = (ds_list_find_index(global.herbarium_discovered, _p.id) != -1);
+        var _is_sel = (journal_selected_idx == i);
+        var _cy_card = _cards_start_y + (i * (_card_h + _card_gap));
+        
+        // Card Background
+        if (_is_sel) {
+            draw_set_color(make_color_rgb(255, 250, 235));
+            draw_roundrect(_lx, _cy_card, _lx + _lw, _cy_card + _card_h, false);
+            draw_set_color(make_color_rgb(215, 165, 55));
+            draw_roundrect(_lx, _cy_card, _lx + _lw, _cy_card + _card_h, true);
+            draw_roundrect(_lx + 1, _cy_card + 1, _lx + _lw - 1, _cy_card + _card_h - 1, true);
+            
+            // Selected arrow pointer
+            draw_set_color(make_color_rgb(215, 145, 30));
+            draw_text(_lx - 14, _cy_card + 28, "►");
+        } else {
+            draw_set_color(make_color_rgb(243, 237, 224));
+            draw_roundrect(_lx, _cy_card, _lx + _lw, _cy_card + _card_h, false);
+            draw_set_color(make_color_rgb(210, 195, 172));
+            draw_roundrect(_lx, _cy_card, _lx + _lw, _cy_card + _card_h, true);
+        }
+        
+        // Card Icon Preview Box
+        draw_set_color(make_color_rgb(235, 227, 212));
+        draw_roundrect(_lx + 8, _cy_card + 8, _lx + 68, _cy_card + 72, false);
+        draw_set_color(make_color_rgb(195, 180, 155));
+        draw_roundrect(_lx + 8, _cy_card + 8, _lx + 68, _cy_card + 72, true);
+        
+        if (_is_found) {
+            scr_draw_plant_icon(_p.id, _lx + 38, _cy_card + 40, 1.1);
+            
+            // Name
+            draw_set_halign(fa_left);
+            draw_set_valign(fa_top);
+            draw_set_color(make_color_rgb(25, 20, 15));
+            draw_text_transformed(_lx + 76, _cy_card + 12, _p.name, 1.15, 1.15, 0);
+            
+            // Latin
+            draw_set_color(make_color_rgb(125, 80, 40));
+            draw_text(_lx + 76, _cy_card + 34, "(" + _p.latin + ")");
+            
+            // Status Badge
+            draw_set_color(make_color_rgb(38, 115, 55));
+            draw_text(_lx + 76, _cy_card + 54, "✓ Recorded in Herbarium");
+        } else {
+            // Mystery Icon
+            draw_set_halign(fa_center);
+            draw_set_valign(fa_middle);
+            draw_set_color(make_color_rgb(160, 145, 130));
+            draw_text(_lx + 38, _cy_card + 40, "?");
+            
+            draw_set_halign(fa_left);
+            draw_set_valign(fa_top);
+            draw_set_color(make_color_rgb(120, 110, 100));
+            draw_text_transformed(_lx + 76, _cy_card + 14, "🔒 Specimen #" + string(i + 1), 1.15, 1.15, 0);
+            draw_set_color(make_color_rgb(150, 138, 125));
+            draw_text(_lx + 76, _cy_card + 38, "Undiscovered Wild Flora");
+            draw_text(_lx + 76, _cy_card + 54, "Survey " + _season_titles[journal_page] + " meadows");
+        }
+    }
+    
+    // ---------------------------------------------------------
+    // Right Page: Deep Specimen Field Dossier (Width: 475px)
+    // ---------------------------------------------------------
+    var _rx = _cx - 30;
+    var _ry = _cy - (_mh / 2) + 60;
+    var _rw = 475;
+    
+    var _sel_p = _cat[journal_selected_idx];
+    var _sel_found = (ds_list_find_index(global.herbarium_discovered, _sel_p.id) != -1);
+    
+    if (_sel_found) {
+        // Specimen Name & Latin Header
+        draw_set_halign(fa_left);
+        draw_set_valign(fa_top);
+        draw_set_color(make_color_rgb(25, 20, 15));
+        draw_text_transformed(_rx + 4, _ry - 2, _sel_p.name, 1.35, 1.35, 0);
+        
+        draw_set_color(make_color_rgb(130, 80, 35));
+        draw_text(_rx + 4, _ry + 24, "Binomial: " + _sel_p.latin + "  •  " + _season_titles[journal_page]);
+        
+        // --- 1. General Usage Card ---
+        var _d_box1_y = _ry + 46;
+        var _d_box1_h = 100;
+        draw_set_color(make_color_rgb(243, 237, 224));
+        draw_roundrect(_rx, _d_box1_y, _rx + _rw, _d_box1_y + _d_box1_h, false);
+        draw_set_color(make_color_rgb(205, 190, 165));
+        draw_roundrect(_rx, _d_box1_y, _rx + _rw, _d_box1_y + _d_box1_h, true);
+        
+        draw_set_color(make_color_rgb(38, 55, 75));
+        draw_roundrect(_rx + 8, _d_box1_y + 6, _rx + 230, _d_box1_y + 24, false);
+        draw_set_color(make_color_rgb(240, 240, 245));
+        draw_text(_rx + 16, _d_box1_y + 9, "❖ GENERAL & PRACTICAL USE");
+        
+        draw_set_color(make_color_rgb(25, 20, 15));
+        draw_text_ext(_rx + 14, _d_box1_y + 32, _sel_p.general_use, 18, _rw - 28);
+        
+        // --- 2. Hidden Secrets Card ---
+        var _d_box2_y = _d_box1_y + _d_box1_h + 12;
+        var _d_box2_h = 114;
+        draw_set_color(make_color_rgb(255, 248, 230));
+        draw_roundrect(_rx, _d_box2_y, _rx + _rw, _d_box2_y + _d_box2_h, false);
+        draw_set_color(make_color_rgb(215, 165, 55));
+        draw_roundrect(_rx, _d_box2_y, _rx + _rw, _d_box2_y + _d_box2_h, true);
+        draw_roundrect(_rx + 1, _d_box2_y + 1, _rx + _rw - 1, _d_box2_y + _d_box2_h - 1, true);
+        
+        draw_set_color(make_color_rgb(125, 45, 25));
+        draw_roundrect(_rx + 8, _d_box2_y + 6, _rx + 295, _d_box2_y + 24, false);
+        draw_set_color(make_color_rgb(255, 235, 190));
+        draw_text(_rx + 16, _d_box2_y + 9, "★ HIDDEN ETHNOBOTANICAL SECRET");
+        
+        draw_set_color(make_color_rgb(20, 15, 10));
+        draw_text_ext(_rx + 14, _d_box2_y + 32, _sel_p.hidden_use, 18, _rw - 28);
+        
+        // --- 3. Field Taxonomy Notes Card ---
+        var _d_box3_y = _d_box2_y + _d_box2_h + 12;
+        var _d_box3_h = 100;
+        draw_set_color(make_color_rgb(243, 237, 224));
+        draw_roundrect(_rx, _d_box3_y, _rx + _rw, _d_box3_y + _d_box3_h, false);
+        draw_set_color(make_color_rgb(205, 190, 165));
+        draw_roundrect(_rx, _d_box3_y, _rx + _rw, _d_box3_y + _d_box3_h, true);
+        
+        draw_set_color(make_color_rgb(45, 75, 45));
+        draw_roundrect(_rx + 8, _d_box3_y + 6, _rx + 245, _d_box3_y + 24, false);
+        draw_set_color(make_color_rgb(235, 245, 230));
+        draw_text(_rx + 16, _d_box3_y + 9, "❖ TAXONOMY & FIELD FACT");
+        
+        draw_set_color(make_color_rgb(25, 20, 15));
+        draw_text_ext(_rx + 14, _d_box3_y + 32, _sel_p.fact, 18, _rw - 28);
+    } else {
+        // Undiscovered Specimen Placeholder
+        draw_set_halign(fa_left);
+        draw_set_valign(fa_top);
+        draw_set_color(make_color_rgb(105, 95, 85));
+        draw_text_transformed(_rx + 4, _ry - 2, "🔒 UNDISCOVERED WILD SPECIMEN", 1.25, 1.25, 0);
+        draw_set_color(make_color_rgb(140, 125, 110));
+        draw_text(_rx + 4, _ry + 24, "Taxon incognitum  •  " + _season_titles[journal_page]);
+        
+        var _undis_h = 340;
+        draw_set_color(make_color_rgb(243, 237, 224));
+        draw_roundrect(_rx, _ry + 46, _rx + _rw, _ry + 46 + _undis_h, false);
+        draw_set_color(make_color_rgb(205, 190, 165));
+        draw_roundrect(_rx, _ry + 46, _rx + _rw, _ry + 46 + _undis_h, true);
+        
+        // Silhouette box
+        draw_set_color(make_color_rgb(235, 227, 212));
+        draw_roundrect(_rx + (_rw / 2) - 50, _ry + 80, _rx + (_rw / 2) + 50, _ry + 180, false);
+        draw_set_color(make_color_rgb(195, 180, 155));
+        draw_roundrect(_rx + (_rw / 2) - 50, _ry + 80, _rx + (_rw / 2) + 50, _ry + 180, true);
+        
+        draw_set_halign(fa_center);
+        draw_set_valign(fa_middle);
+        draw_set_color(make_color_rgb(155, 140, 125));
+        draw_text_transformed(_rx + (_rw / 2), _ry + 130, "? ? ?", 1.8, 1.8, 0);
+        
+        draw_set_color(make_color_rgb(95, 75, 55));
+        draw_text_transformed(_rx + (_rw / 2), _ry + 220, "This flora has not yet been surveyed.", 1.15, 1.15, 0);
+        
+        draw_set_color(make_color_rgb(120, 105, 90));
+        draw_text_ext(_rx + (_rw / 2), _ry + 260, "Explore the meadows, forests, and waterways during the " + _season_titles[journal_page] + " season.\n\nApproach the plant and press [E] to sample it and unlock its real-world botanical and hidden medicinal secrets here!", 18, _rw - 60);
+    }
+    
+    // ---------------------------------------------------------
+    // Bottom Controls Bar
+    // ---------------------------------------------------------
+    var _prompt_y = _cy + (_mh / 2) - 22;
     draw_set_halign(fa_center);
-    draw_set_valign(fa_bottom);
-    draw_set_color(c_white);
-    draw_text(_cx, _gh - 20, "[A / ◄] Prev Season  |  [D / ►] Next Season  |  [J / Esc] Close Journal");
+    draw_set_valign(fa_middle);
+    
+    var _comp_hint = "[A / D / 1-4] Season Tabs   |   [W / S] Select Specimen   |   [J / Esc] Close Journal";
+    var _ch_w = string_width(_comp_hint) + 28;
+    
+    draw_set_color(make_color_rgb(35, 30, 24));
+    draw_roundrect(_cx - (_ch_w / 2), _prompt_y - 12, _cx + (_ch_w / 2), _prompt_y + 12, false);
+    draw_set_color(make_color_rgb(215, 180, 65));
+    draw_roundrect(_cx - (_ch_w / 2), _prompt_y - 12, _cx + (_ch_w / 2), _prompt_y + 12, true);
+    
+    draw_set_color(make_color_rgb(255, 240, 180));
+    draw_text(_cx, _prompt_y, _comp_hint);
 }
 
 // -------------------------------------------------------------

@@ -9,6 +9,7 @@ bar_h = 18;
 
 // Journal / Herbarium state
 journal_page = 0; // 0 = Spring, 1 = Summer, 2 = Autumn, 3 = Winter
+journal_selected_idx = 0; // 0 to 3 selected plant on left page
 book_sprites = [Sprite_Book_first, Sprite_Book_second2, Sprite_Book_third, Sprite_Book_fourth];
 
 // Botanical Herbarium catalog with authentic real-world ethnobotanical & medicinal data
