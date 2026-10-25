@@ -13,6 +13,8 @@ if (show_prompt) {
     
     if (_pickup_key) {
         Obj_player.has_journal = true;
+        global.last_discovered_plant = "Botanical Journal Acquired!";
+        global.toast_timer = 240;
         show_debug_message("Journal collected! Press 'J' to view logged plants.");
         
         // Remove the physical journal item from the world

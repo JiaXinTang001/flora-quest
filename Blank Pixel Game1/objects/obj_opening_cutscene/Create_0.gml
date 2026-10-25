@@ -11,3 +11,4 @@ surface_resize(application_surface, _target_w, _target_h);
 // 4. Open and play your video file
 video_open("6a0a9702-9ca5-4d4c-a310-99f04159e569.mp4");
 video_enable_loop(false);
+video_started = false;

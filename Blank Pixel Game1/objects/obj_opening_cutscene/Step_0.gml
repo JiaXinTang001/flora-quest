@@ -1,7 +1,11 @@
 var _status = video_get_status();
 
-// If the video finishes naturally or is manually closed
-if (_status == video_status_closed) {
+if (_status == video_status_playing) {
+    video_started = true;
+}
+
+// If the video finishes naturally after playing
+if (video_started && _status == video_status_closed) {
     video_close(); 
     
     // Keep the canvas locked to our nice widescreen aspect ratio
