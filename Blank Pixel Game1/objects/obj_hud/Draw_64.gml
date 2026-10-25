@@ -53,6 +53,139 @@ if (instance_exists(Obj_player) && Obj_player.has_journal) {
 }
 
 // -------------------------------------------------------------
+// 0. ATMOSPHERIC SEASONAL WEATHER PARTICLES (Overworld)
+// -------------------------------------------------------------
+if (room == start_LV1) {
+    for (var p = 0; p < particle_count; p++) {
+        var _pt = weather_particles[p];
+        var _p_col = c_white;
+        
+        // Seasonal motion & color palettes
+        switch (_s_idx) {
+            case 0: // Spring: Pastel cherry blossom petals & golden pollen
+                _pt.x += cos(current_time * _pt.sway_spd + _pt.sway_offset) * 1.5 + 1.0;
+                _pt.y += _pt.spd * 0.8;
+                _p_col = (p % 2 == 0) ? make_color_rgb(255, 215, 225) : make_color_rgb(255, 245, 180);
+                break;
+                
+            case 1: // Summer: Radiant sun motes & floating fireflies
+                _pt.x += sin(current_time * _pt.sway_spd + _pt.sway_offset) * 0.9;
+                _pt.y -= _pt.spd * 0.5; // Fireflies gently ascend
+                _p_col = make_color_rgb(255, 230, 110);
+                break;
+                
+            case 2: // Autumn: Swaying golden-red falling leaves
+                _pt.x += sin(current_time * _pt.sway_spd + _pt.sway_offset) * 2.8 + 1.2;
+                _pt.y += _pt.spd * 1.5;
+                _p_col = (p % 3 == 0) ? make_color_rgb(215, 95, 35) : ((p % 3 == 1) ? make_color_rgb(180, 45, 30) : make_color_rgb(225, 165, 45));
+                break;
+                
+            case 3: // Winter: Drifting crisp white snow crystals
+                _pt.x += sin(current_time * _pt.sway_spd + _pt.sway_offset) * 1.1;
+                _pt.y += _pt.spd * 1.3;
+                _p_col = c_white;
+                break;
+        }
+        
+        // Wrap screen boundaries seamlessly
+        if (_pt.y > _gh + 10) { _pt.y = -10; _pt.x = random(_gw); }
+        else if (_pt.y < -10) { _pt.y = _gh + 10; _pt.x = random(_gw); }
+        
+        if (_pt.x > _gw + 10) { _pt.x = -10; }
+        else if (_pt.x < -10) { _pt.x = _gw + 10; }
+        
+        // Pulsing alpha for fireflies in summer
+        var _pulsing_alpha = _pt.alpha;
+        if (_s_idx == 1) {
+            _pulsing_alpha *= (0.4 + 0.6 * abs(sin(current_time * 0.004 + _pt.sway_offset)));
+        }
+        
+        draw_set_alpha(_pulsing_alpha);
+        draw_set_color(_p_col);
+        draw_circle(_pt.x, _pt.y, _pt.size, false);
+    }
+    draw_set_alpha(1.0);
+}
+
+// -------------------------------------------------------------
+// 1B. TOP-RIGHT BOTANICAL COMPASS & RADAR
+// -------------------------------------------------------------
+if (room == start_LV1 && instance_exists(Obj_player)) {
+    var _comp_x = _gw - 60;
+    var _comp_y = 60;
+    var _comp_r = 28;
+    
+    var _nearest_unfound = noone;
+    var _min_dist = 999999;
+    
+    with (obj_plant_parent) {
+        if (!is_discovered) {
+            var _d = point_distance(x, y, Obj_player.x, Obj_player.y);
+            if (_d < _min_dist) {
+                _min_dist = _d;
+                _nearest_unfound = id;
+            }
+        }
+    }
+    
+    // Outer Compass Rim & Dark Glass Dial
+    draw_set_alpha(0.8);
+    draw_set_color(make_color_rgb(25, 25, 25));
+    draw_circle(_comp_x, _comp_y, _comp_r, false);
+    
+    draw_set_alpha(1.0);
+    draw_set_color(make_color_rgb(215, 175, 75)); // Antiqued brass rim
+    draw_circle(_comp_x, _comp_y, _comp_r, true);
+    draw_circle(_comp_x, _comp_y, _comp_r - 2, true);
+    
+    // North Cardinal Mark
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_bottom);
+    draw_set_color(make_color_rgb(255, 215, 0));
+    draw_text(_comp_x, _comp_y - _comp_r + 14, "N");
+    
+    if (_nearest_unfound != noone) {
+        var _target_dir = point_direction(Obj_player.x, Obj_player.y, _nearest_unfound.x, _nearest_unfound.y);
+        var _angle_diff = angle_difference(_target_dir, compass_angle);
+        compass_angle += _angle_diff * 0.15;
+        
+        // Rotating Needle
+        var _nx = _comp_x + lengthdir_x(_comp_r - 6, compass_angle);
+        var _ny = _comp_y + lengthdir_y(_comp_r - 6, compass_angle);
+        var _bx = _comp_x - lengthdir_x(6, compass_angle);
+        var _by = _comp_y - lengthdir_y(6, compass_angle);
+        
+        draw_set_color(make_color_rgb(86, 195, 88)); // Emerald botanical needle
+        draw_line_width(_bx, _by, _nx, _ny, 3);
+        draw_circle(_nx, _ny, 3, false);
+        
+        // Center Pivot Pip
+        draw_set_color(make_color_rgb(255, 215, 0));
+        draw_circle(_comp_x, _comp_y, 4, false);
+        
+        // Distance readout badge below
+        draw_set_valign(fa_top);
+        var _meters = floor(_min_dist / 16);
+        var _dist_text = "🌿 " + string(_meters) + "m";
+        var _dtw = string_width(_dist_text) + 12;
+        
+        draw_set_alpha(0.75);
+        draw_set_color(c_black);
+        draw_roundrect(_comp_x - (_dtw / 2), _comp_y + _comp_r + 4, _comp_x + (_dtw / 2), _comp_y + _comp_r + 20, false);
+        
+        draw_set_alpha(1.0);
+        draw_set_color(make_color_rgb(215, 240, 215));
+        draw_text(_comp_x, _comp_y + _comp_r + 5, _dist_text);
+    } else {
+        // All nearby flora logged
+        draw_set_valign(fa_top);
+        draw_set_color(make_color_rgb(255, 215, 0));
+        draw_circle(_comp_x, _comp_y, 4, false);
+        draw_text(_comp_x, _comp_y + _comp_r + 5, "Flora ⭐");
+    }
+}
+
+// -------------------------------------------------------------
 // 2. DISCOVERY NOTIFICATION POPUP
 // -------------------------------------------------------------
 if (variable_global_exists("toast_timer") && global.toast_timer > 0) {

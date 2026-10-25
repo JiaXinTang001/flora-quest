@@ -41,3 +41,24 @@ catalog_winter = [
 ];
 
 catalogs = [catalog_spring, catalog_summer, catalog_autumn, catalog_winter];
+
+// -------------------------------------------------------------
+// Atmospheric Season Weather Particles
+// -------------------------------------------------------------
+particle_count = 50;
+weather_particles = array_create(particle_count);
+
+for (var i = 0; i < particle_count; i++) {
+    weather_particles[i] = {
+        x: random(1280),
+        y: random(720),
+        spd: 0.8 + random(1.6),
+        size: 2 + random(3),
+        alpha: 0.3 + random(0.5),
+        sway_offset: random(360),
+        sway_spd: 0.02 + random(0.04)
+    };
+}
+
+// Botanical Compass state
+compass_angle = 0;
