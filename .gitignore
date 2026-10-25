@@ -44,3 +44,5 @@ obj/
 .vs/
 .idea/
 .vscode/
+output/
+*.win
