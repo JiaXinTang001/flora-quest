@@ -1,20 +1,44 @@
+// Initialize Botanical Exam & Evaluation globals
+if (!variable_global_exists("season_exam_ready")) global.season_exam_ready = false;
+if (!variable_global_exists("exam_active"))       global.exam_active = false;
+if (!variable_global_exists("exam_plant_name"))   global.exam_plant_name = "";
+if (!variable_global_exists("exam_category"))     global.exam_category = "";
+if (!variable_global_exists("exam_question_text"))global.exam_question_text = "";
+if (!variable_global_exists("exam_options"))      global.exam_options = ["Option A", "Option B", "Option C"];
+if (!variable_global_exists("exam_correct_idx"))  global.exam_correct_idx = 0;
+if (!variable_global_exists("exam_selected_idx")) global.exam_selected_idx = 0;
+if (!variable_global_exists("exam_feedback_text"))global.exam_feedback_text = "";
+if (!variable_global_exists("exam_feedback_timer"))global.exam_feedback_timer = 0;
+if (!variable_global_exists("exam_feedback_success"))global.exam_feedback_success = false;
+
 function add_player_exp(_amount) {
     if (!variable_global_exists("player_exp")) global.player_exp = 0;
     if (!variable_global_exists("exp_needed")) global.exp_needed = 200;
     if (!variable_global_exists("current_season")) global.current_season = 1;
     if (!variable_global_exists("season_exp_caps")) global.season_exp_caps = [200, 250, 300, 350];
+    if (!variable_global_exists("season_exam_ready")) global.season_exam_ready = false;
 
     global.player_exp += _amount;
     show_debug_message("EXP +" + string(_amount) + " | Total: " + string(global.player_exp) + "/" + string(global.exp_needed));
     
-    // Check if player reached the EXP needed for the next season
-    while (global.player_exp >= global.exp_needed && global.exp_needed < 999999) {
-        global.player_exp -= global.exp_needed;
-        trigger_season_advance();
+    // Check if player reached the seasonal survey target
+    if (global.player_exp >= global.exp_needed && !global.season_exam_ready && global.current_season <= 4) {
+        global.season_exam_ready = true;
         
-        // Stop checking if maximum season reached
-        if (global.current_season > array_length(global.season_exp_caps)) {
-            break;
+        // Ensure Professor Linnaeus is stationed near the cabin hub
+        if (!instance_exists(obj_person) && room == start_LV1) {
+            instance_create_layer(2464, 2460, "Instances_1", obj_person);
+        }
+        
+        var _s_names = ["Spring", "Summer", "Autumn", "Winter"];
+        var _cur_s = _s_names[clamp(global.current_season - 1, 0, 3)];
+        
+        global.last_discovered_plant = "📜 " + _cur_s + " Survey Complete! Speak with Professor Linnaeus [E] at the Cabin!";
+        global.toast_timer = 300;
+        
+        if (instance_exists(obj_hud)) {
+            obj_hud.season_banner_timer = 280;
+            obj_hud.season_banner_text = "✦ Season Evaluation Ready: Speak with Professor Linnaeus ✦";
         }
     }
 }
@@ -26,6 +50,9 @@ function trigger_season_advance() {
 
     global.player_level += 1;
     global.current_season += 1;
+    global.season_exam_ready = false;
+    global.exam_active = false;
+    global.player_exp = 0; // Fresh field survey for the new season
     
     var _season_names = ["Spring", "Summer", "Autumn", "Winter"];
     if (global.current_season <= array_length(global.season_exp_caps)) {
@@ -45,6 +72,195 @@ function trigger_season_advance() {
             obj_hud.season_banner_timer = 360;
             obj_hud.season_banner_text = "✦ MASTER BOTANIST: ALL 4 SEASONS EXPLORED! ✦";
         }
+    }
+}
+
+function scr_start_season_exam(_season) {
+    global.exam_active = true;
+    global.exam_selected_idx = 0;
+    global.exam_feedback_text = "";
+    global.exam_feedback_timer = 0;
+    global.exam_feedback_success = false;
+    
+    var _q_bank = [];
+    
+    switch (_season) {
+        case 1: // Spring Examination Questions
+            _q_bank = [
+                {
+                    plant: "Common Daisy (Bellis perennis)",
+                    cat: "Hidden Medicinal Usage",
+                    q: "According to ancient Roman field accounts, what was the hidden healing usage of the Common Daisy?",
+                    opts: [
+                        "Healing wound poultice ('Bruisewort') due to anti-inflammatory saponins.",
+                        "Burned to produce a dense insecticidal smudge against midges.",
+                        "Crushed into an astringent leather-tanning resin."
+                    ],
+                    correct: 0
+                },
+                {
+                    plant: "Ginkgo Biloba",
+                    cat: "Hidden Biochemical Property",
+                    q: "What prized neuro-protective property makes Ginkgo Biloba leaves famous in modern herbal medicine?",
+                    opts: [
+                        "Contains ginkgolides that enhance cerebral microcirculation and memory.",
+                        "Rapidly triggers deep slumber through sedative endorphin release.",
+                        "Paralyzes peripheral nerves to numb dental toothaches."
+                    ],
+                    correct: 0
+                },
+                {
+                    plant: "Primrose (Primula vulgaris)",
+                    cat: "General Culinary Usage",
+                    q: "What is the primary traditional general usage of Primrose blossoms in countryside cooking?",
+                    opts: [
+                        "Blossoms garnish spring dishes and are fermented into herbal wine.",
+                        "Ground into a bitter pepper substitute for smoked meats.",
+                        "Distilled into a vinegar preservative for leather boots."
+                    ],
+                    correct: 0
+                }
+            ];
+            break;
+            
+        case 2: // Summer Examination Questions
+            _q_bank = [
+                {
+                    plant: "Sunflower (Helianthus annuus)",
+                    cat: "Hidden Ecological Superpower",
+                    q: "What remarkable environmental cleanup ability makes Sunflowers invaluable after disasters?",
+                    opts: [
+                        "Phytoremediation: hyper-accumulating and extracting toxic heavy metals like lead and arsenic.",
+                        "Exuding subterranean bio-herbicides that sterilize all invasive weeds.",
+                        "Filtering carbon monoxide directly through fibrous stem stomata."
+                    ],
+                    correct: 0
+                },
+                {
+                    plant: "Lavender (Lavandula angustifolia)",
+                    cat: "Hidden Biochemical Action",
+                    q: "What hidden active chemical constituents explain Lavender's clinically proven calming effect?",
+                    opts: [
+                        "Linalool and linalyl acetate, which directly modulate inhibitory GABA-A neurotransmitters.",
+                        "Caffeine-analog xanthines that temporarily elevate blood oxygenation.",
+                        "Menthol crystals that trigger peripheral cold-receptor shivering."
+                    ],
+                    correct: 0
+                },
+                {
+                    plant: "Marigold (Tagetes patula)",
+                    cat: "Hidden Agricultural Usage",
+                    q: "How do Marigold roots organically protect vegetable gardens from underground destruction?",
+                    opts: [
+                        "Roots exude alpha-terthienyl, an organic nematicide killing destructive root-knot nematodes.",
+                        "Emits high-frequency ultrasonic vibrations to deter tunneling moles.",
+                        "Absorbs 90% of soil moisture to dehydrate parasitic fungal spores."
+                    ],
+                    correct: 0
+                }
+            ];
+            break;
+            
+        case 3: // Autumn Examination Questions
+            _q_bank = [
+                {
+                    plant: "Witch Hazel (Hamamelis virginiana)",
+                    cat: "Hidden Medicinal Usage",
+                    q: "What medicinal active constituent makes Witch Hazel bark extract an indispensable natural remedy?",
+                    opts: [
+                        "Rich in hamamelitannins that rapidly constrict blood vessels to heal cuts and inflammation.",
+                        "Brewed into a cardiotonic infusion that accelerates winter heart rates.",
+                        "Applied to tooth cavities to regenerate calcium enamel."
+                    ],
+                    correct: 0
+                },
+                {
+                    plant: "Fly Agaric (Amanita muscaria)",
+                    cat: "Hidden Household Usage",
+                    q: "How was the iconic crimson Fly Agaric mushroom historically employed in medieval European homes?",
+                    opts: [
+                        "Steeped in saucers of milk as an effective organic household fly insecticide.",
+                        "Dried and burned as festive Christmas incense to purify smoky rooms.",
+                        "Boiled into an indelible red textile dye for military woolen coats."
+                    ],
+                    correct: 0
+                },
+                {
+                    plant: "Goldenrod (Solidago)",
+                    cat: "General Ecological Role",
+                    q: "What crucial ecological lifeline does late-blooming Goldenrod provide in autumn?",
+                    opts: [
+                        "Provides high-protein nectar and pollen vital for migrating Monarch butterflies.",
+                        "Releases airborne pheromones causing deciduous trees to shed old foliage.",
+                        "Fixes atmospheric nitrogen into deep subsoil ahead of ground freezes."
+                    ],
+                    correct: 0
+                }
+            ];
+            break;
+            
+        case 4: // Winter Examination Questions
+            _q_bank = [
+                {
+                    plant: "Snowdrops (Galanthus nivalis)",
+                    cat: "Hidden Pharmaceutical Breakthrough",
+                    q: "What life-changing pharmaceutical alkaloid derived from Snowdrops is prescribed for Alzheimer's care?",
+                    opts: [
+                        "Galantamine, an acetylcholinesterase inhibitor that protects neural acetylcholine.",
+                        "Quinine, an alkaloid that prevents winter malaria fevers.",
+                        "Salicin, an organic pain-relieving precursor to commercial aspirin."
+                    ],
+                    correct: 0
+                },
+                {
+                    plant: "Chaga Fungus (Inonotus obliquus)",
+                    cat: "Hidden Medicinal Power",
+                    q: "Why is Chaga Fungus revered as one of the most potent natural antioxidant sources in existence?",
+                    opts: [
+                        "Concentrates massive amounts of betulinic acid and antioxidant SOD directly from birch sap.",
+                        "Produces natural bioluminescent luciferin that preserves game meat without salt.",
+                        "Yields high-starch white flour that sustained arctic indigenous expeditions."
+                    ],
+                    correct: 0
+                },
+                {
+                    plant: "St. John's Wort (Hypericum perforatum)",
+                    cat: "Hidden Neuro-Therapeutic Action",
+                    q: "What biochemical mechanism allows St. John's Wort to effectively alleviate mild depression?",
+                    opts: [
+                        "Hyperforin and hypericin naturally inhibit the reuptake of serotonin and dopamine.",
+                        "Directly blocks adenosine receptors to mimic the wakefulness of high-dose caffeine.",
+                        "Stimulates rapid pancreatic insulin release to elevate morning blood sugar levels."
+                    ],
+                    correct: 0
+                }
+            ];
+            break;
+    }
+    
+    // Pick a question based on current season rotation
+    var _q_idx = irandom(array_length(_q_bank) - 1);
+    var _chosen = _q_bank[_q_idx];
+    
+    global.exam_plant_name    = _chosen.plant;
+    global.exam_category      = _chosen.cat;
+    global.exam_question_text = _chosen.q;
+    global.exam_options       = _chosen.opts;
+    global.exam_correct_idx   = _chosen.correct;
+}
+
+function scr_submit_exam_answer(_chosen_idx) {
+    if (_chosen_idx == global.exam_correct_idx) {
+        global.exam_feedback_success = true;
+        global.exam_feedback_text = "✦ Correct! Professor Linnaeus awards your Scholar Certification! Advancing Season... ✦";
+        global.exam_feedback_timer = 90;
+        
+        // Advance season and evolve the world!
+        trigger_season_advance();
+    } else {
+        global.exam_feedback_success = false;
+        global.exam_feedback_text = "Not quite! Press [J] to review your Botanical Journal field notes, then try again.";
+        global.exam_feedback_timer = 120;
     }
 }
 

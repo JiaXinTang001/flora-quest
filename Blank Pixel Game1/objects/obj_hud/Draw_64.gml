@@ -163,15 +163,23 @@ if (room == start_LV1 && instance_exists(Obj_player)) {
     var _comp_y = 60;
     var _comp_r = 28;
     
+    var _is_pointing_npc = false;
     var _nearest_unfound = noone;
     var _min_dist = 999999;
     
-    with (obj_plant_parent) {
-        if (!is_discovered) {
-            var _d = point_distance(x, y, Obj_player.x, Obj_player.y);
-            if (_d < _min_dist) {
-                _min_dist = _d;
-                _nearest_unfound = id;
+    // Priority: If season survey exam is ready, compass points directly to Professor Linnaeus!
+    if (variable_global_exists("season_exam_ready") && global.season_exam_ready && instance_exists(obj_person)) {
+        _nearest_unfound = instance_find(obj_person, 0);
+        _min_dist = point_distance(Obj_player.x, Obj_player.y, _nearest_unfound.x, _nearest_unfound.y);
+        _is_pointing_npc = true;
+    } else {
+        with (obj_plant_parent) {
+            if (!is_discovered) {
+                var _d = point_distance(x, y, Obj_player.x, Obj_player.y);
+                if (_d < _min_dist) {
+                    _min_dist = _d;
+                    _nearest_unfound = id;
+                }
             }
         }
     }
@@ -182,7 +190,7 @@ if (room == start_LV1 && instance_exists(Obj_player)) {
     draw_circle(_comp_x, _comp_y, _comp_r, false);
     
     draw_set_alpha(1.0);
-    draw_set_color(make_color_rgb(215, 175, 75)); // Antiqued brass rim
+    draw_set_color(_is_pointing_npc ? make_color_rgb(255, 215, 0) : make_color_rgb(215, 175, 75)); // Golden rim for exam
     draw_circle(_comp_x, _comp_y, _comp_r, true);
     draw_circle(_comp_x, _comp_y, _comp_r - 2, true);
     
@@ -203,7 +211,7 @@ if (room == start_LV1 && instance_exists(Obj_player)) {
         var _bx = _comp_x - lengthdir_x(6, compass_angle);
         var _by = _comp_y - lengthdir_y(6, compass_angle);
         
-        draw_set_color(make_color_rgb(86, 195, 88)); // Emerald botanical needle
+        draw_set_color(_is_pointing_npc ? make_color_rgb(255, 215, 0) : make_color_rgb(86, 195, 88));
         draw_line_width(_bx, _by, _nx, _ny, 3);
         draw_circle(_nx, _ny, 3, false);
         
@@ -214,7 +222,7 @@ if (room == start_LV1 && instance_exists(Obj_player)) {
         // Distance readout badge below
         draw_set_valign(fa_top);
         var _meters = floor(_min_dist / 16);
-        var _dist_text = "🌿 " + string(_meters) + "m";
+        var _dist_text = _is_pointing_npc ? ("🎓 Prof. " + string(_meters) + "m") : ("🌿 " + string(_meters) + "m");
         var _dtw = string_width(_dist_text) + 12;
         
         draw_set_alpha(0.75);
@@ -222,7 +230,7 @@ if (room == start_LV1 && instance_exists(Obj_player)) {
         draw_roundrect(_comp_x - (_dtw / 2), _comp_y + _comp_r + 4, _comp_x + (_dtw / 2), _comp_y + _comp_r + 20, false);
         
         draw_set_alpha(1.0);
-        draw_set_color(make_color_rgb(215, 240, 215));
+        draw_set_color(_is_pointing_npc ? make_color_rgb(255, 235, 120) : make_color_rgb(215, 240, 215));
         draw_text(_comp_x, _comp_y + _comp_r + 5, _dist_text);
     } else {
         // All nearby flora logged
@@ -348,24 +356,27 @@ if (variable_global_exists("journal_open") && global.journal_open) {
         var _is_found = (ds_list_find_index(global.herbarium_discovered, _p.id) != -1);
         
         var _ex = (i < 2) ? (_cx - 235) : (_cx + 35);
-        var _ey = (i % 2 == 0) ? (_cy - 85) : (_cy + 25);
+        var _ey = (i % 2 == 0) ? (_cy - 95) : (_cy + 18);
         var _wrap_w = 195;
         
         if (_is_found) {
-            draw_set_color(make_color_rgb(45, 95, 45)); // Forest green
+            draw_set_color(make_color_rgb(35, 85, 35)); // Forest green
             draw_text(_ex, _ey, "✓ " + _p.name);
             
-            draw_set_color(make_color_rgb(110, 80, 50)); // Italic-style brown
-            draw_text(_ex, _ey + 16, "(" + _p.latin + ")");
+            draw_set_color(make_color_rgb(110, 80, 50)); // Latin name
+            draw_text(_ex, _ey + 14, "(" + _p.latin + ")");
             
-            draw_set_color(make_color_rgb(50, 35, 25)); // Deep ink
-            draw_text_ext(_ex, _ey + 34, _p.fact, 14, _wrap_w);
+            draw_set_color(make_color_rgb(30, 45, 75)); // General usage
+            draw_text_ext(_ex, _ey + 28, "• Uses: " + _p.general_use, 11, _wrap_w);
+            
+            draw_set_color(make_color_rgb(95, 35, 20)); // Hidden usage
+            draw_text_ext(_ex, _ey + 62, "• Hidden: " + _p.hidden_use, 11, _wrap_w);
         } else {
             draw_set_color(make_color_rgb(130, 115, 100)); // Faded charcoal
             draw_text(_ex, _ey, "? ? ? Undiscovered Specimen");
             
             draw_set_color(make_color_rgb(150, 135, 120));
-            draw_text_ext(_ex, _ey + 24, "Explore the wilds during " + _current_season_title + " to discover this flora.", 14, _wrap_w);
+            draw_text_ext(_ex, _ey + 20, "Explore the wilds during " + _current_season_title + " to log this flora and unlock its uses.", 13, _wrap_w);
         }
     }
     
@@ -374,6 +385,131 @@ if (variable_global_exists("journal_open") && global.journal_open) {
     draw_set_valign(fa_bottom);
     draw_set_color(c_white);
     draw_text(_cx, _gh - 20, "[A / ◄] Prev Season  |  [D / ►] Next Season  |  [J / Esc] Close Journal");
+}
+
+// -------------------------------------------------------------
+// 4. INTERACTIVE BOTANICAL EXAMINATION MODAL (Professor Linnaeus)
+// -------------------------------------------------------------
+if (variable_global_exists("exam_active") && global.exam_active && !global.journal_open) {
+    // Dim background
+    draw_set_alpha(0.78);
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, _gw, _gh, false);
+    draw_set_alpha(1.0);
+    
+    var _mw = 760;
+    var _mh = 470;
+    var _mx = _gw / 2;
+    var _my = _gh / 2;
+    
+    // Parchment modal body
+    draw_set_color(make_color_rgb(245, 238, 222)); // Antique parchment cream
+    draw_roundrect(_mx - (_mw / 2), _my - (_mh / 2), _mx + (_mw / 2), _my + (_mh / 2), false);
+    
+    // Double gold scholarly borders
+    draw_set_color(make_color_rgb(180, 135, 45)); // Antiqued bronze gold
+    draw_roundrect(_mx - (_mw / 2), _my - (_mh / 2), _mx + (_mw / 2), _my + (_mh / 2), true);
+    draw_roundrect(_mx - (_mw / 2) + 3, _my - (_mh / 2) + 3, _mx + (_mw / 2) - 3, _my + (_mh / 2) - 3, true);
+    
+    // Header banner
+    draw_set_color(make_color_rgb(38, 70, 48)); // Scholar dark forest
+    draw_roundrect(_mx - (_mw / 2) + 12, _my - (_mh / 2) + 12, _mx + (_mw / 2) - 12, _my - (_mh / 2) + 68, false);
+    
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_color(make_color_rgb(255, 235, 170));
+    draw_text_transformed(_mx, _my - (_mh / 2) + 28, "✦ BOTANICAL ACADEMY SURVEY EVALUATION ✦", 1.15, 1.15, 0);
+    
+    draw_set_color(make_color_rgb(205, 235, 215));
+    var _s_names = ["Spring", "Summer", "Autumn", "Winter"];
+    var _s_idx = variable_global_exists("current_season") ? clamp(global.current_season - 1, 0, 3) : 0;
+    draw_text(_mx, _my - (_mh / 2) + 50, "Examiner: Professor Linnaeus  •  Season " + string(global.current_season) + " (" + _s_names[_s_idx] + ") Certification");
+    
+    // Question Prompt Box
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(make_color_rgb(110, 50, 25));
+    draw_text(_mx - (_mw / 2) + 28, _my - 148, "Specimen: " + global.exam_plant_name + "  [" + global.exam_category + "]");
+    
+    draw_set_color(make_color_rgb(25, 20, 15)); // Deep dark ink
+    draw_text_ext(_mx - (_mw / 2) + 28, _my - 124, global.exam_question_text, 18, _mw - 56);
+    
+    // Keyboard navigation input
+    if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) {
+        global.exam_selected_idx = (global.exam_selected_idx - 1 + 3) % 3;
+    }
+    if (keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))) {
+        global.exam_selected_idx = (global.exam_selected_idx + 1) % 3;
+    }
+    if (keyboard_check_pressed(ord("1"))) global.exam_selected_idx = 0;
+    if (keyboard_check_pressed(ord("2"))) global.exam_selected_idx = 1;
+    if (keyboard_check_pressed(ord("3"))) global.exam_selected_idx = 2;
+    
+    if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("E"))) {
+        scr_submit_exam_answer(global.exam_selected_idx);
+    }
+    if (keyboard_check_pressed(vk_escape)) {
+        global.exam_active = false;
+    }
+    
+    // 3 Multiple-Choice Option Cards
+    var _opt_y_start = _my - 40;
+    var _opt_h = 58;
+    var _opt_gap = 10;
+    
+    for (var o = 0; o < 3; o++) {
+        var _oy = _opt_y_start + o * (_opt_h + _opt_gap);
+        var _is_sel = (global.exam_selected_idx == o);
+        var _ox1 = _mx - (_mw / 2) + 26;
+        var _ox2 = _mx + (_mw / 2) - 26;
+        
+        // Card background
+        if (_is_sel) {
+            draw_set_color(make_color_rgb(255, 248, 225)); // Radiant warm parchment
+            draw_roundrect(_ox1, _oy, _ox2, _oy + _opt_h, false);
+            draw_set_color(make_color_rgb(215, 150, 30)); // Golden select border
+            draw_roundrect(_ox1, _oy, _ox2, _oy + _opt_h, true);
+            draw_roundrect(_ox1 + 1, _oy + 1, _ox2 - 1, _oy + _opt_h - 1, true);
+        } else {
+            draw_set_color(make_color_rgb(238, 230, 212)); // Muted parchment
+            draw_roundrect(_ox1, _oy, _ox2, _oy + _opt_h, false);
+            draw_set_color(make_color_rgb(180, 165, 145));
+            draw_roundrect(_ox1, _oy, _ox2, _oy + _opt_h, true);
+        }
+        
+        // Option index pill [1], [2], [3]
+        draw_set_color(_is_sel ? make_color_rgb(45, 85, 55) : make_color_rgb(100, 90, 80));
+        draw_circle(_ox1 + 22, _oy + (_opt_h / 2), 12, false);
+        draw_set_halign(fa_center);
+        draw_set_valign(fa_middle);
+        draw_set_color(c_white);
+        draw_text(_ox1 + 22, _oy + (_opt_h / 2), string(o + 1));
+        
+        // Option answer text
+        draw_set_halign(fa_left);
+        draw_set_valign(fa_middle);
+        draw_set_color(_is_sel ? make_color_rgb(30, 20, 10) : make_color_rgb(70, 60, 50));
+        draw_text_ext(_ox1 + 44, _oy + (_opt_h / 2), global.exam_options[o], 16, _mw - 105);
+    }
+    
+    // Feedback text bar (if user submitted)
+    if (global.exam_feedback_timer > 0) {
+        global.exam_feedback_timer -= 1;
+        draw_set_halign(fa_center);
+        draw_set_valign(fa_middle);
+        if (global.exam_feedback_success) {
+            draw_set_color(make_color_rgb(35, 125, 50));
+        } else {
+            draw_set_color(make_color_rgb(180, 40, 30));
+        }
+        draw_text(_mx, _my + 172, global.exam_feedback_text);
+    }
+    
+    // Bottom Controls Footer
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_bottom);
+    draw_set_color(make_color_rgb(85, 75, 65));
+    draw_text(_mx, _my + (_mh / 2) - 10, "[W/S or 1/2/3] Select  |  [E / Enter] Submit  |  [J] Open Journal (Check Field Notes)  |  [Esc] Step Away");
 }
 
 // Reset draw defaults

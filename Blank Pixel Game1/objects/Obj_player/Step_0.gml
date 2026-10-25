@@ -6,11 +6,17 @@ if (has_journal) {
     }
 }
 
-if (global.journal_open) {
+var _is_exam = variable_global_exists("exam_active") && global.exam_active;
+
+if (global.journal_open || _is_exam) {
     if (keyboard_check_pressed(vk_escape)) {
-        global.journal_open = false;
+        if (global.journal_open) {
+            global.journal_open = false;
+        } else if (_is_exam) {
+            global.exam_active = false;
+        }
     }
-    // Freeze player while reviewing the botanical journal
+    // Freeze player while reviewing the botanical journal or taking an exam
     xspd = 0;
     yspd = 0;
     sprite_index = sprite_stop[face];
