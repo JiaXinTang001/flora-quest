@@ -9,6 +9,7 @@ exp_reward     = 25;
 is_discovered  = false;
 show_outline   = false;
 is_collected   = false;
+is_sampled     = false;
 
 // Set Static Depth based on bottom of sprite
 depth = -bbox_bottom;

@@ -30,8 +30,8 @@ if (!variable_global_exists("herbarium_discovered")) {
     global.player_exp = 0;
     global.current_season = 1;
     global.season_names = ["Spring", "Summer", "Autumn", "Winter"];
-    global.season_exp_caps = [100, 200, 300, 400];
-    global.exp_needed = 100;
+    global.season_exp_caps = [200, 250, 300, 350];
+    global.exp_needed = 200;
 }
 
 global.journal_open = false;

@@ -95,20 +95,31 @@ if (_interact_key) {
             // Mark the in-world node as inspected & discovered
             _near_plant.is_discovered = true;
             _near_plant.is_collected = true;
+            _near_plant.is_sampled = true;
             
             // Notification toast
-            global.last_discovered_plant = _near_plant.plant_name;
-            global.toast_timer = 180;
+            global.last_discovered_plant = "★ Discovered: " + _near_plant.plant_name + " (+" + string(_near_plant.exp_reward) + " EXP)";
+            global.toast_timer = 200;
             
             // Award one-time discovery EXP
             add_player_exp(_near_plant.exp_reward);
             
             show_debug_message("Recorded in Journal: " + _near_plant.plant_name + " (+" + string(_near_plant.exp_reward) + " EXP)");
         } else {
-            // Already logged: Player can re-read the fact
-            global.last_discovered_plant = _near_plant.plant_name;
-            global.toast_timer = 120;
-            show_debug_message("Journal Entry: " + _near_plant.plant_name + " - " + _near_plant.botanical_fact);
+            // Already logged in herbarium: check if this particular specimen node has been field-sampled
+            if (!variable_instance_exists(_near_plant, "is_sampled") || !_near_plant.is_sampled) {
+                _near_plant.is_sampled = true;
+                var _sample_exp = 15;
+                add_player_exp(_sample_exp);
+                global.last_discovered_plant = "🌿 Field Specimen: " + _near_plant.plant_name + " (+15 Research EXP)";
+                global.toast_timer = 160;
+                show_debug_message("Field Specimen Sampled: " + _near_plant.plant_name + " (+15 EXP)");
+            } else {
+                // Already sampled: review botanical fact
+                global.last_discovered_plant = _near_plant.plant_name + ": " + _near_plant.botanical_fact;
+                global.toast_timer = 140;
+                show_debug_message("Journal Entry: " + _near_plant.plant_name + " - " + _near_plant.botanical_fact);
+            }
         }
     }
 }

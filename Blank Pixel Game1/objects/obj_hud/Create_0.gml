@@ -62,3 +62,7 @@ for (var i = 0; i < particle_count; i++) {
 
 // Botanical Compass state
 compass_angle = 0;
+
+// Season Announcement Banner
+season_banner_timer = 0;
+season_banner_text = "";

@@ -5,11 +5,11 @@ global.current_season = 1;
 global.season_names   = ["Spring", "Summer", "Autumn", "Winter"];
 
 // EXP required to finish each season:
-// Index 0 (Spring -> Summer): 100 EXP
-// Index 1 (Summer -> Autumn): 150 EXP
-// Index 2 (Autumn -> Winter): 220 EXP
-// Index 3 (Winter -> End):    300 EXP
-global.season_exp_caps = [100, 200, 300, 400];
+// Index 0 (Spring -> Summer): 200 EXP
+// Index 1 (Summer -> Autumn): 250 EXP
+// Index 2 (Autumn -> Winter): 300 EXP
+// Index 3 (Winter -> End):    350 EXP
+global.season_exp_caps = [200, 250, 300, 350];
 global.exp_needed      = global.season_exp_caps[global.current_season - 1];
 
 // Herbarium Tracking

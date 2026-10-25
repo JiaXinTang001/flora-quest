@@ -105,6 +105,54 @@ if (room == start_LV1) {
         draw_circle(_pt.x, _pt.y, _pt.size, false);
     }
     draw_set_alpha(1.0);
+
+    // -------------------------------------------------------------
+    // ATMOSPHERIC AMBIENT SEASON OVERLAY (Overworld Lighting)
+    // -------------------------------------------------------------
+    var _amb_color = c_white;
+    var _amb_alpha = 0;
+    
+    switch (_s_idx) {
+        case 0: // Spring: Fresh crisp morning light
+            _amb_color = make_color_rgb(255, 255, 230);
+            _amb_alpha = 0.04;
+            break;
+            
+        case 1: // Summer: Warm sunny gold
+            _amb_color = make_color_rgb(255, 240, 170);
+            _amb_alpha = 0.07;
+            break;
+            
+        case 2: // Autumn: Rich amber & golden-hour sunset glow
+            _amb_color = make_color_rgb(235, 125, 40);
+            _amb_alpha = 0.16;
+            break;
+            
+        case 3: // Winter: Frosty silver-blue winter haze
+            _amb_color = make_color_rgb(180, 220, 255);
+            _amb_alpha = 0.18;
+            break;
+    }
+    
+    if (_amb_alpha > 0) {
+        gpu_set_blendmode(bm_add);
+        draw_set_alpha(_amb_alpha);
+        draw_set_color(_amb_color);
+        draw_rectangle(0, 0, _gw, _gh, false);
+        gpu_set_blendmode(bm_normal);
+        draw_set_alpha(1.0);
+    }
+    
+    // In Winter: Frost vignette at screen corners
+    if (_s_idx == 3) {
+        draw_set_alpha(0.24);
+        draw_set_color(make_color_rgb(215, 242, 255));
+        draw_circle(0, 0, 130, false);
+        draw_circle(_gw, 0, 130, false);
+        draw_circle(0, _gh, 130, false);
+        draw_circle(_gw, _gh, 130, false);
+        draw_set_alpha(1.0);
+    }
 }
 
 // -------------------------------------------------------------
@@ -186,6 +234,39 @@ if (room == start_LV1 && instance_exists(Obj_player)) {
 }
 
 // -------------------------------------------------------------
+// 1C. GRAND SEASON ARRIVAL BANNER
+// -------------------------------------------------------------
+if (variable_instance_exists(id, "season_banner_timer") && season_banner_timer > 0) {
+    season_banner_timer -= 1;
+    var _banner_alpha = clamp(season_banner_timer / 40, 0, 1.0);
+    if (season_banner_timer > 190) {
+        _banner_alpha = clamp((240 - season_banner_timer) / 30, 0, 1.0);
+    }
+    
+    var _bx = _gw / 2;
+    var _by = 100;
+    var _bw = 520;
+    var _bh = 48;
+    
+    // Shadow & dark parchment backdrop
+    draw_set_alpha(_banner_alpha * 0.92);
+    draw_set_color(make_color_rgb(18, 20, 26));
+    draw_roundrect(_bx - (_bw / 2), _by - (_bh / 2), _bx + (_bw / 2), _by + (_bh / 2), false);
+    
+    // Golden ornate borders
+    draw_set_alpha(_banner_alpha);
+    draw_set_color(make_color_rgb(215, 175, 75)); // Antiqued gold
+    draw_roundrect(_bx - (_bw / 2), _by - (_bh / 2), _bx + (_bw / 2), _by + (_bh / 2), true);
+    draw_roundrect(_bx - (_bw / 2) + 2, _by - (_bh / 2) + 2, _bx + (_bw / 2) - 2, _by + (_bh / 2) - 2, true);
+    
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_color(make_color_rgb(255, 235, 165));
+    draw_text_transformed(_bx, _by, season_banner_text, 1.15, 1.15, 0);
+    draw_set_alpha(1.0);
+}
+
+// -------------------------------------------------------------
 // 2. DISCOVERY NOTIFICATION POPUP
 // -------------------------------------------------------------
 if (variable_global_exists("toast_timer") && global.toast_timer > 0) {
@@ -194,11 +275,11 @@ if (variable_global_exists("toast_timer") && global.toast_timer > 0) {
     var _toast_alpha = min(global.toast_timer / 30, 1.0);
     var _tx = _gw / 2;
     var _ty = 40;
-    var _msg = "🌿 NEW FLORA LOGGED: " + string_upper(global.last_discovered_plant);
+    var _msg = global.last_discovered_plant;
     var _tw = string_width(_msg) + 32;
     var _th = 32;
     
-    draw_set_alpha(_toast_alpha * 0.85);
+    draw_set_alpha(_toast_alpha * 0.88);
     draw_set_color(make_color_rgb(20, 28, 20));
     draw_roundrect(_tx - (_tw / 2), _ty - (_th / 2), _tx + (_tw / 2), _ty + (_th / 2), false);
     
