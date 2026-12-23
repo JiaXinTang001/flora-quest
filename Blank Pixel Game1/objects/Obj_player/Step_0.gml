@@ -43,6 +43,9 @@ if (_is_journal) {
                 global.journal_auto_active = false;
                 scr_sfx("snd_journal_close", 0.7);
                 scr_voice_stop();
+                // FIX: back to the exam - the key that closed the journal must not
+                // also submit an answer or leave the exam
+                if (_is_exam) global.exam_input_delay = 10;
             }
         }
     }
@@ -55,7 +58,8 @@ if (_is_journal) {
 }
 
 // Manual Journal Open via [J] from gameplay
-if (has_journal && !_is_exam) {
+// FIX: also works during an exam (the same question is still there when it closes)
+if (has_journal) {
     if (keyboard_check_pressed(ord("J"))) {
         global.journal_open = true;
         scr_sfx("snd_journal_open", 0.7);
