@@ -117,7 +117,7 @@
   "roomSettings":{
     "Height":5000,
     "inheritRoomSettings":false,
-    "persistent":true,
+    "persistent":false,
     "Width":5000,
   },
   "sequenceId":null,
