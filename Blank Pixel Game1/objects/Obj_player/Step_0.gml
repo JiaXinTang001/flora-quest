@@ -1,32 +1,48 @@
+// NEW: the player is hidden and frozen while the ending video / certificate plays
+if (room == rm_intro_cutscene) { visible = false; exit; }
+visible = true;
 
 // 1. Check freezing modal states
 var _is_exam = variable_global_exists("exam_active") && global.exam_active;
-var _is_auto_journal = variable_global_exists("journal_auto_active") && global.journal_auto_active;
+var _is_journal = (variable_global_exists("journal_open") && global.journal_open) || (variable_global_exists("journal_auto_active") && global.journal_auto_active);
 
-// Manual Journal toggle from player
-if (has_journal && !_is_exam && !_is_auto_journal) {
-    if (keyboard_check_pressed(ord("J"))) {
-        global.journal_open = !global.journal_open;
-        if (global.journal_open && instance_exists(obj_hud)) {
-            obj_hud.journal_page = clamp(global.current_season - 1, 0, 3);
-        }
+// NEW: pause menu - freeze while paused, [Esc] opens it (when no journal / exam is open)
+var _paused = variable_global_exists("game_paused") && global.game_paused;
+if (!_paused && !_is_exam && !_is_journal && keyboard_check_pressed(vk_escape)) {
+    if (instance_exists(obj_hud) && obj_hud.map_open) {
+        obj_hud.map_open = false;          // Esc closes the big map first
+    } else {
+        global.game_paused = true;
+        if (instance_exists(obj_hud)) { obj_hud.pause_t = 0; obj_hud.pause_idx = 0; }
+        scr_sfx("snd_ui_select", 0.6);
+        _paused = true;
     }
 }
+if (_paused) {
+    xspd = 0;
+    yspd = 0;
+    sprite_index = sprite_stop[face];
+    image_speed = 0;
+    depth = -bbox_bottom;
+    exit;
+}
 
-// Auto Journal Discovery Modal (Freezes player while reading inscribed plant data)
-if (_is_auto_journal) {
+// Active Journal Card Modal (Handles closing & freezes player)
+if (_is_journal) {
+    if (!variable_global_exists("journal_auto_timer")) global.journal_auto_timer = 20;
     global.journal_auto_timer += 1;
-    // Debounce first 12 frames so pressing [E] to inspect does not immediately close the auto UI
-    if (global.journal_auto_timer > 12) {
-        if (keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_escape)) {
-            global.journal_auto_active = false;
-        }
-        if (keyboard_check_pressed(ord("J"))) {
-            global.journal_auto_active = false;
-            global.journal_open = true;
-            if (instance_exists(obj_hud)) {
-                var _entry = scr_get_plant_catalog_entry(global.journal_auto_id);
-                if (_entry != noone) obj_hud.journal_page = clamp(_entry.season_num - 1, 0, 3);
+    
+    // Debounce first 6 frames so the keypress that opened the UI does not immediately close it
+    if (global.journal_auto_timer > 6) {
+        if (keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("J")) || keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)) {
+            // NEW: while the book-opening / writing animation plays, the first key press skips it
+            if (variable_global_exists("journal_anim_busy") && global.journal_anim_busy) {
+                global.journal_anim_skip = true;
+            } else {
+                global.journal_open = false;
+                global.journal_auto_active = false;
+                scr_sfx("snd_journal_close", 0.7);
+                scr_voice_stop();
             }
         }
     }
@@ -38,17 +54,26 @@ if (_is_auto_journal) {
     exit;
 }
 
-// Fullscreen Manual Journal Compendium
-if (global.journal_open) {
-    if (keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("J"))) {
-        global.journal_open = false;
+// Manual Journal Open via [J] from gameplay
+if (has_journal && !_is_exam) {
+    if (keyboard_check_pressed(ord("J"))) {
+        global.journal_open = true;
+        scr_sfx("snd_journal_open", 0.7);
+        global.journal_auto_active = false;
+        global.journal_auto_timer = 0;
+        if (instance_exists(obj_hud)) {
+            obj_hud.journal_page = clamp(global.current_season - 1, 0, 3);
+            if (!variable_instance_exists(obj_hud, "journal_selected_idx")) {
+                obj_hud.journal_selected_idx = 0;
+            }
+        }
+        xspd = 0;
+        yspd = 0;
+        sprite_index = sprite_stop[face];
+        image_speed = 0;
+        depth = -bbox_bottom;
+        exit;
     }
-    xspd = 0;
-    yspd = 0;
-    sprite_index = sprite_stop[face];
-    image_speed = 0;
-    depth = -bbox_bottom;
-    exit;
 }
 
 // Botanical Examination Modal
@@ -126,38 +151,49 @@ if (xspd == 0 && yspd == 0) {
 // Plant Interaction
 var _interact_key = keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("E"));
 
-if (_interact_key && !global.journal_open && !_is_exam && !_is_auto_journal) {
+if (_interact_key && !_is_journal && !_is_exam) {
     // Proximity circle check allows interacting without standing directly on top of the mask
-    var _near_plant = collision_circle(x, y, 36, obj_plant_parent, false, true);
+    var _near_plant = collision_circle(x, y, 48, obj_plant_parent, false, true); // CHANGE: was 36, easier to reach plants
     
     if (_near_plant != noone) {
-        var _is_first = (ds_list_find_index(global.herbarium_discovered, _near_plant.plant_id) == -1);
-        
-        if (_is_first) {
-            // Log into herbarium list
-            ds_list_add(global.herbarium_discovered, _near_plant.plant_id);
-            global.plants_collected_count += 1;
-            
-            // Mark the in-world node as inspected & discovered
-            _near_plant.is_discovered = true;
-            _near_plant.is_collected = true;
-            _near_plant.is_sampled = true;
-            
-            // Award one-time discovery EXP
-            add_player_exp(_near_plant.exp_reward);
-            show_debug_message("Recorded in Journal: " + _near_plant.plant_name + " (+" + string(_near_plant.exp_reward) + " EXP)");
+        if (!has_journal) {
+            // NEW: plants can only be recorded once the Botanical Journal has been picked up
+            global.last_discovered_plant = "You need your Botanical Journal to record plants!";
+            global.toast_timer = 150;
+            scr_sfx("snd_blocked", 0.7);
         } else {
-            // Already logged in herbarium: check if this particular specimen node has been field-sampled
-            if (!variable_instance_exists(_near_plant, "is_sampled") || !_near_plant.is_sampled) {
-                _near_plant.is_sampled = true;
-                var _sample_exp = 15;
-                add_player_exp(_sample_exp);
-                show_debug_message("Field Specimen Sampled: " + _near_plant.plant_name + " (+15 EXP)");
+            var _pid = _near_plant.plant_id;
+            var _is_first = (ds_list_find_index(global.herbarium_discovered, _pid) == -1);
+
+            if (_is_first) {
+                // Log into herbarium list (= filling in the journal)
+                ds_list_add(global.herbarium_discovered, _pid);
+                global.plants_collected_count += 1;
+
+                // CHANGE: mark EVERY plant of this species as recorded, so the map / prompts update
+                with (obj_plant_parent) {
+                    if (plant_id == _pid) {
+                        is_discovered = true;
+                        is_collected = true;
+                        is_sampled = true;
+                    }
+                }
+
+                // EXP is only awarded here: the first time a species is written into the journal
+                scr_sfx("snd_record", 0.8);
+                add_player_exp(_near_plant.exp_reward);
+                scr_save_game(); // NEW: autosave after every new journal entry
+                show_debug_message("Recorded in Journal: " + _near_plant.plant_name + " (+" + string(_near_plant.exp_reward) + " EXP)");
+            } else {
+                // CHANGE: same species again = no EXP (the old +15 "field sample" bonus was removed)
+                global.last_discovered_plant = _near_plant.plant_name + " is already in your journal - find a new species for EXP.";
+                global.toast_timer = 180;
+                scr_sfx("snd_already", 0.6);
             }
+
+            // Open the journal on this plant's page (new entries play the writing animation)
+            scr_open_journal_auto(_pid, _is_first);
         }
-        
-        // AUTO UI: Opens by itself automatically and displays the plant data written inside it!
-        scr_open_journal_auto(_near_plant.plant_id, _is_first);
     }
 }
 

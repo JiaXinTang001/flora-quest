@@ -1,31 +1,65 @@
-// 1. Ground Shadow
+// 1. NEW: Prof. Gale Luminous - a floating wind spirit (spr_npc_spirit, 4-frame hair sway)
+var _float = -10 + sin(bob_timer * 1.2) * 5;                 // hovers above the ground
+var _frame = floor(bob_timer * 2) mod 4;
+var _xs = (face_dir == 3) ? -npc_scale : npc_scale;          // faces the player
+var _pulse = 0.5 + 0.5 * sin(bob_timer * 2.5);
+
+// soft shadow on the ground
+draw_set_alpha(0.22 - 0.06 * _pulse);
 draw_set_color(c_black);
-draw_set_alpha(0.3);
-draw_ellipse(x - 9, y - 2, x + 9, y + 3, false);
+draw_ellipse(x - 32, y - 7, x + 32, y + 7, false);
+
+// soft blue aura (normal blend so she stays visible on snow) - stronger while talking
+draw_set_alpha((is_talking ? 0.26 : 0.14) + 0.06 * _pulse);
+draw_set_color(make_color_rgb(70, 140, 220));
+draw_ellipse(x - 62, y - 185 + _float, x + 62, y - 8 + _float, false);
 draw_set_alpha(1.0);
 
-// 2. Scholar Robe & Body (tinted emerald botanical coat)
-draw_sprite_ext(sprite_index, image_index, x, y, 1.0, 1.0, 0, make_color_rgb(45, 95, 65), 1.0);
+draw_sprite_ext(spr_npc_spirit, _frame, x, y + _float, _xs, npc_scale, 0, c_white, 1.0);
+gpu_set_blendmode(bm_add);
+draw_sprite_ext(spr_npc_spirit, _frame, x, y + _float, _xs, npc_scale, 0, c_white, 0.12 + 0.10 * _pulse);
+gpu_set_blendmode(bm_normal);
 
-// 3. Distinguished Botanist Velvet Hat & Golden Band
-draw_set_color(make_color_rgb(25, 45, 30));
-draw_ellipse(x - 7, y - 26, x + 7, y - 22, false);
-draw_rectangle(x - 5, y - 32, x + 5, y - 25, false);
-draw_set_color(make_color_rgb(225, 185, 45)); // Gold trim band
-draw_line_width(x - 5, y - 25, x + 5, y - 25, 2);
-
-// 4. Wooden Field Staff & Leather Specimen Satchel
-draw_set_color(make_color_rgb(115, 75, 45));
-draw_line_width(x + 9, y - 24, x + 10, y + 2, 2);
-draw_set_color(make_color_rgb(225, 185, 45)); // Brass staff pommel
-draw_circle(x + 9, y - 24, 2.5, false);
-
-draw_set_color(make_color_rgb(130, 80, 40)); // Satchel
-draw_roundrect(x - 8, y - 12, x - 2, y - 5, false);
+// 2. Animated Scholarly Speech Bubble when near
+if (speech_bubble_alpha > 0.05 && (!variable_global_exists("exam_active") || !global.exam_active)) {
+    var _sy = y - 230 + sin(bob_timer * 0.9) * 2; // CHANGE: raised for bigger NPC
+    var _bubble_msg = (variable_global_exists("season_exam_ready") && global.season_exam_ready) ? "Greetings Botanist! Ready for evaluation?" : ((variable_global_exists("game_complete") && global.game_complete) ? "Splendid work, Master Botanist!" : "Survey the wild flora & record in your Journal [J]!");
+    var _bw = string_width(_bubble_msg) + 16;
+    var _bh = 22;
+    
+    // Bubble shadow
+    draw_set_alpha(speech_bubble_alpha * 0.3);
+    draw_set_color(c_black);
+    draw_roundrect(x - (_bw / 2) + 2, _sy - (_bh / 2) + 2, x + (_bw / 2) + 2, _sy + (_bh / 2) + 2, false);
+    
+    // Parchment bubble body
+    draw_set_alpha(speech_bubble_alpha * 0.94);
+    draw_set_color(make_color_rgb(255, 252, 242));
+    draw_roundrect(x - (_bw / 2), _sy - (_bh / 2), x + (_bw / 2), _sy + (_bh / 2), false);
+    
+    // Gold scholarly border
+    draw_set_alpha(speech_bubble_alpha);
+    draw_set_color(make_color_rgb(195, 155, 55));
+    draw_roundrect(x - (_bw / 2), _sy - (_bh / 2), x + (_bw / 2), _sy + (_bh / 2), true);
+    
+    // Speech bubble triangle tail pointing down to Professor
+    draw_set_color(make_color_rgb(255, 252, 242));
+    draw_triangle(x - 4, _sy + (_bh / 2), x + 4, _sy + (_bh / 2), x, _sy + (_bh / 2) + 5, false);
+    draw_set_color(make_color_rgb(195, 155, 55));
+    draw_line(x - 4, _sy + (_bh / 2), x, _sy + (_bh / 2) + 5);
+    draw_line(x + 4, _sy + (_bh / 2), x, _sy + (_bh / 2) + 5);
+    
+    // Speech text
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_color(make_color_rgb(25, 20, 15));
+    draw_text(x, _sy, _bubble_msg);
+    draw_set_alpha(1.0);
+}
 
 // 5. Quest Exclamation Marker [!] (Active when player is eligible for the Exam)
 if (variable_global_exists("season_exam_ready") && global.season_exam_ready) {
-    var _my = y - 48 + sin(bob_timer) * 4;
+    var _my = y - 212 + sin(bob_timer) * 4; // CHANGE: raised for bigger NPC
     
     // Pulsing golden aura
     var _glow = 0.35 + sin(bob_timer * 1.5) * 0.15;
@@ -50,8 +84,8 @@ if (variable_global_exists("season_exam_ready") && global.season_exam_ready) {
 
 // 6. Proximity Interaction Prompt [E]
 if (prompt_alpha > 0.05) {
-    var _py = y - 40 + sin(bob_timer * 0.8) * 2;
-    var _prompt_text = (variable_global_exists("season_exam_ready") && global.season_exam_ready) ? "[E] Take Botanical Exam" : "[E] Talk to Prof. Linnaeus";
+    var _py = y - 196 + sin(bob_timer * 0.8) * 2; // CHANGE: raised for bigger NPC
+    var _prompt_text = (variable_global_exists("season_exam_ready") && global.season_exam_ready) ? "[E] Take Botanical Exam" : "[E] Talk to Prof. Gale Luminous";
     var _tw = string_width(_prompt_text) + 14;
     var _th = 18;
     

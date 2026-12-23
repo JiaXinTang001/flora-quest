@@ -1,3 +1,10 @@
+// FIX: this object is persistent. If a copy already exists (e.g. returning to
+// starting_point), destroy this new duplicate so only one ever exists.
+if (instance_number(object_index) > 1) {
+    instance_destroy();
+    exit;
+}
+
 // Smoothed visual fill value (lerps toward true EXP)
 display_exp = 0;
 
@@ -169,7 +176,10 @@ for (var i = 0; i < particle_count; i++) {
         size: 2 + random(3),
         alpha: 0.3 + random(0.5),
         sway_offset: random(360),
-        sway_spd: 0.02 + random(0.04)
+        sway_spd: 0.02 + random(0.04),
+        rot: random(360),          // NEW: rotation for petals / leaves
+        rot_spd: random_range(-3, 3),
+        col_idx: irandom(2)        // NEW: leaf colour variant
     };
 }
 
@@ -179,3 +189,15 @@ compass_angle = 0;
 // Season Announcement Banner
 season_banner_timer = 0;
 season_banner_text = "";
+// NEW: full-screen map toggle ([M])
+map_open = false;
+
+// NEW: journal animation state (see Draw GUI)
+jr_was_open = false;
+jr_open_t = 0;
+jr_write_t = 0;
+jr_flip_t = -1;
+jr_last_page = 0;
+jr_last_entry = "";
+global.journal_anim_busy = false;
+global.journal_anim_skip = false;
