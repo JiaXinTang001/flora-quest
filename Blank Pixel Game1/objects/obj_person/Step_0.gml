@@ -43,8 +43,9 @@ if (instance_exists(Obj_player)) {
         }
     }
     
-    // Player presses interact [E] or [Space]
-    if (is_near_player && (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space))) {
+    // Player presses interact [E] or [Space] (ignored while the journal is open: only [J] works there)
+    var _is_journal = (variable_global_exists("journal_open") && global.journal_open) || (variable_global_exists("journal_auto_active") && global.journal_auto_active);
+    if (is_near_player && !_is_journal && (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space))) {
         // Player turns toward Professor Gale Luminous during conversation
         var _p_dir = point_direction(Obj_player.x, Obj_player.y, x, y);
         if (_p_dir >= 45 && _p_dir < 135) Obj_player.face = Obj_player.UP;

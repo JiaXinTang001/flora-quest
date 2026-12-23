@@ -34,7 +34,7 @@ if (_is_journal) {
     
     // Debounce first 6 frames so the keypress that opened the UI does not immediately close it
     if (global.journal_auto_timer > 6) {
-        if (keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("J")) || keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)) {
+        if (keyboard_check_pressed(ord("J"))) {   // CHANGE: only [J] closes the journal
             // NEW: while the book-opening / writing animation plays, the first key press skips it
             if (variable_global_exists("journal_anim_busy") && global.journal_anim_busy) {
                 global.journal_anim_skip = true;

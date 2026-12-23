@@ -27,7 +27,7 @@ The game saves automatically when you pick up the journal, record a new species 
 | E or Space | Interact, record a plant, talk |
 | J | Open or close the journal |
 | M | Open or close the map (outdoors) |
-| Esc | Pause; close the current screen; skip a video |
+| Esc | Pause; close the map; leave an exam; skip a video |
 
 **In the journal:** A/D changes season, W/S or 1–4 selects a plant, and R reads a recorded entry aloud.
 

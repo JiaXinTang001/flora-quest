@@ -1290,7 +1290,7 @@ function scr_new_game() {
 function scr_audio_init() {
     if (variable_global_exists("snd") && is_struct(global.snd)) return;
     global.snd = {};
-    var _names = ["mus_menu", "mus_spring", "mus_summer", "mus_autumn", "mus_winter",
+    var _names = ["mus_menu", "mus_spring", "mus_summer", "mus_autumn", "mus_winter", "mus_ending",
                   "snd_ui_move", "snd_ui_select", "snd_pickup", "snd_record", "snd_already",
                   "snd_journal_open", "snd_journal_close", "snd_page_flip", "snd_quill",
                   "snd_exam_correct", "snd_exam_wrong", "snd_survey_ready", "snd_season_up",
@@ -1322,7 +1322,8 @@ function scr_sfx(_name, _gain = 1.0) {
 }
 
 // Switch the background music (cross-fades). "" = silence.
-function scr_music(_name) {
+// _start_sec = where in the track to begin (it still loops the whole track).
+function scr_music(_name, _start_sec = 0) {
     scr_audio_init();
     if (global.music_name == _name) return;
     if (global.music_old != -1) audio_stop_sound(global.music_old);
@@ -1336,6 +1337,7 @@ function scr_music(_name) {
     global.music_ducked = false;
     if (_name == "" || !variable_struct_exists(global.snd, _name)) return;
     global.music_inst = audio_play_sound(global.snd[$ _name], 1, true);
+    if (_start_sec > 0) audio_sound_set_track_position(global.music_inst, _start_sec);
     audio_sound_gain(global.music_inst, 0, 0);
     audio_sound_gain(global.music_inst, global.music_volume, 2000);
 }

@@ -28,6 +28,7 @@
     {"$GMIncludedFile":"","%Name":"flora_quest_intro.mp4","CopyToMask":-1,"filePath":"datafiles","name":"flora_quest_intro.mp4","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"flora_quest_story.mp4","CopyToMask":-1,"filePath":"datafiles","name":"flora_quest_story.mp4","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"mus_autumn.ogg","CopyToMask":-1,"filePath":"datafiles","name":"mus_autumn.ogg","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"mus_ending.ogg","CopyToMask":-1,"filePath":"datafiles","name":"mus_ending.ogg","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"mus_menu.ogg","CopyToMask":-1,"filePath":"datafiles","name":"mus_menu.ogg","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"mus_spring.ogg","CopyToMask":-1,"filePath":"datafiles","name":"mus_spring.ogg","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"mus_summer.ogg","CopyToMask":-1,"filePath":"datafiles","name":"mus_summer.ogg","resourceType":"GMIncludedFile","resourceVersion":"2.0",},

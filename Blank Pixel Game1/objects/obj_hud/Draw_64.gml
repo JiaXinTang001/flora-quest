@@ -766,7 +766,7 @@ if (_is_journal) {
     draw_set_valign(fa_middle);
     
     var _close_label = (variable_global_exists("exam_active") && global.exam_active) ? "Close & Return to Exam" : "Close & Continue Exploring";
-    var _close_hint = "[Space / E / Enter / Esc / J] " + _close_label + "   |   [A / D] Season   |   [W / S] Plant";
+    var _close_hint = "[J] " + _close_label + "   |   [A / D] Season   |   [W / S] Plant";
     var _ch_w = string_width(_close_hint) + 28;
     
     draw_set_color(make_color_rgb(35, 30, 24));
@@ -1087,7 +1087,7 @@ if (false) {
     draw_set_halign(fa_center);
     draw_set_valign(fa_middle);
     
-    var _comp_hint = "[A / D / 1-4] Season Tabs   |   [W / S] Select Specimen   |   [R] Read Aloud   |   [J / Esc] Close";
+    var _comp_hint = "[A / D / 1-4] Season Tabs   |   [W / S] Select Specimen   |   [R] Read Aloud   |   [J] Close";
     var _ch_w = string_width(_comp_hint) + 28;
     
     draw_set_color(make_color_rgb(35, 30, 24));

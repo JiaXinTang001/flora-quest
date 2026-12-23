@@ -12,7 +12,10 @@ last_my = mouse_y;
 var _skip   = keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_escape) || keyboard_check_pressed(vk_enter);
 
 // NEW: menu music; videos play their own soundtrack
-if (state == "menu" || state == "confirm" || state == "certificate") scr_music("mus_menu"); else scr_music("");
+// The ending video contains the first 42.5 s of "Starlit Ending"; the certificate carries on from there
+if (state == "menu" || state == "confirm") scr_music("mus_menu");
+else if (state == "certificate") scr_music("mus_ending", 42.5);
+else scr_music("");
 scr_music_update();
 
 switch (state) {

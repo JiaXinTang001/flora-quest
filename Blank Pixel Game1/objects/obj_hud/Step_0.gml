@@ -62,10 +62,13 @@ if (global.game_paused) {
 // Season music (cross-fades when the season changes) + ducking under narration
 var _tracks = ["mus_spring", "mus_summer", "mus_autumn", "mus_winter"];
 var _s = variable_global_exists("current_season") ? clamp(global.current_season, 1, 4) : 1;
-scr_music(_tracks[_s - 1]);
-scr_music_update();
-
 var _done = variable_global_exists("game_complete") && global.game_complete;
+var _ending_soon = variable_global_exists("ending_timer") && global.ending_timer > 0;
+// Keep Exploring (game finished): "Starlit Ending" loops instead of the Winter music.
+// Winter stays on during the exam fanfare, until the ending video starts.
+if (_done && (!_ending_soon || global.music_name == "mus_ending")) scr_music("mus_ending");
+else scr_music(_tracks[_s - 1]);
+scr_music_update();
 
 // Ending: after the Winter exam fanfare, play the ending video + certificate
 if (variable_global_exists("ending_timer") && global.ending_timer > 0) {
