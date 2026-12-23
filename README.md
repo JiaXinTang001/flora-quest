@@ -35,6 +35,8 @@ The game saves automatically when you pick up the journal, record a new species 
 
 **After the ending:** choose Keep Exploring, then talk to Professor Gale Luminous outside to travel to Spring, Summer, Autumn or Winter, or to answer questions non-stop. The 62 non-stop questions come from all four seasons and keep going until you press Esc.
 
+**Piano & Violin:** finishing the game also adds this to the main menu. Listen to "Starlit Ending", a piano and violin duet, or save the music (MP3) and sheet music (PDF) to your computer.
+
 ## Plants
 
 | Season | Species |

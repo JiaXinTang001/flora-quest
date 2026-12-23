@@ -15,6 +15,7 @@ var _skip   = keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_esca
 // The ending video contains the first 42.5 s of "Starlit Ending"; the certificate carries on from there
 if (state == "menu" || state == "confirm") scr_music("mus_menu");
 else if (state == "certificate") scr_music("mus_ending", 42.5);
+else if (state == "piano") scr_music("mus_ending");
 else scr_music("");
 scr_music_update();
 
@@ -39,12 +40,13 @@ switch (state) {
         menu_t += 1;
         if (menu_t < 15) break;   // short delay so the key that skipped the video is ignored
 
-        if (_up)   { menu_idx = (menu_idx - 1 + 3) % 3; if (menu_idx == 1 && !has_save) menu_idx = 0; scr_sfx("snd_ui_move", 0.6); }
-        if (_down) { menu_idx = (menu_idx + 1) % 3;     if (menu_idx == 1 && !has_save) menu_idx = 2; scr_sfx("snd_ui_move", 0.6); }
+        var _mcount = array_length(menu_items);
+        if (_up)   { menu_idx = (menu_idx - 1 + _mcount) % _mcount; if (menu_idx == 1 && !has_save) menu_idx = 0; scr_sfx("snd_ui_move", 0.6); }
+        if (_down) { menu_idx = (menu_idx + 1) % _mcount;           if (menu_idx == 1 && !has_save) menu_idx = 2; scr_sfx("snd_ui_move", 0.6); }
 
         // Mouse support: hover + click
-        for (var i = 0; i < 3; i++) {
-            var _by = 520 + i * 62;
+        for (var i = 0; i < _mcount; i++) {
+            var _by = menu_y + i * menu_gap;
             if (_mouse_moved && mouse_x > 490 && mouse_x < 790 && mouse_y > _by - 24 && mouse_y < _by + 24) {
                 if (i != 1 || has_save) {
                     menu_idx = i;
@@ -55,8 +57,8 @@ switch (state) {
 
         if (_ok) {
             scr_sfx("snd_ui_select", 0.8);
-            switch (menu_idx) {
-                case 0: // New Game
+            switch (menu_items[menu_idx]) {
+                case "New Game":
                     if (has_save) { state = "confirm"; confirm_idx = 1; menu_t = 0; }
                     else {
                         scr_new_game();
@@ -66,14 +68,59 @@ switch (state) {
                         state = "story";
                     }
                     break;
-                case 1: // Continue
+                case "Continue":
                     if (has_save && scr_load_game()) {
                         display_set_gui_size(1280, 720);
                         room_goto(starting_point);
                     }
                     break;
-                case 2: // Quit
+                case "Piano & Violin":   // NEW
+                    state = "piano";
+                    menu_t = 0;
+                    piano_idx = 0;
+                    piano_msg = "";
+                    break;
+                case "Quit":
                     game_end();
+                    break;
+            }
+        }
+        break;
+
+    // ---------------------------------------------------------------
+    // 2B. NEW: Piano & Violin - listen, save the music or the sheet music
+    // ---------------------------------------------------------------
+    case "piano":
+        menu_t += 1;
+        if (menu_t < 15) break;
+        var _pcount = array_length(piano_items);
+        if (_up)   { piano_idx = (piano_idx - 1 + _pcount) % _pcount; scr_sfx("snd_ui_move", 0.6); }
+        if (_down) { piano_idx = (piano_idx + 1) % _pcount;           scr_sfx("snd_ui_move", 0.6); }
+        for (var pi_i = 0; pi_i < _pcount; pi_i++) {
+            var _py = 430 + pi_i * 50;
+            if (_mouse_moved && mouse_x > 430 && mouse_x < 850 && mouse_y > _py - 21 && mouse_y < _py + 21) {
+                piano_idx = pi_i;
+                if (mouse_check_button_pressed(mb_left)) _ok = true;
+            }
+        }
+        if (keyboard_check_pressed(vk_escape)) { piano_idx = _pcount - 1; _ok = true; }
+        if (_ok) {
+            scr_sfx("snd_ui_select", 0.8);
+            switch (piano_idx) {
+                case 0: // Play from the start
+                    if (global.music_inst != -1 && audio_is_playing(global.music_inst)) audio_sound_set_track_position(global.music_inst, 0);
+                    break;
+                case 1:
+                    piano_msg = scr_export_file("starlit_ending.mp3", "MP3 music|*.mp3", "Starlit Ending.mp3", ".mp3");
+                    menu_t = 0;
+                    break;
+                case 2:
+                    piano_msg = scr_export_file("starlit_duet_score.pdf", "PDF sheet music|*.pdf", "Starlit Ending - sheet music.pdf", ".pdf");
+                    menu_t = 0;
+                    break;
+                case 3: // Back
+                    state = "menu";
+                    menu_t = 0;
                     break;
             }
         }
@@ -169,6 +216,7 @@ switch (state) {
                 with (Obj_player) instance_destroy();
                 with (obj_hud) instance_destroy();
                 has_save = scr_has_save();
+                menu_build();   // the piano and violin duet has just been unlocked
                 menu_idx = has_save ? 1 : 0;
                 state = "menu";
                 menu_t = 0;

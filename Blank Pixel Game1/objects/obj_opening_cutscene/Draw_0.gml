@@ -78,9 +78,11 @@ if (state == "certificate") {
 
     // credits
     draw_set_color(make_color_rgb(110, 90, 70));
-    draw_text(640, 520, "Flora Quest  -  a Final Year Project");
-    draw_text(640, 545, "Plant information based on real-world botany   |   Narration: Kokoro TTS (Apache 2.0)");
-    draw_text(640, 570, "Music and sound effects created for this game");
+    draw_text(640, 503, "Flora Quest  -  a Final Year Project");
+    draw_text(640, 525, "Plant information based on real-world botany   |   Narration: Kokoro TTS (Apache 2.0)");
+    draw_text(640, 547, "Music and sound effects created for this game");
+    draw_set_color(make_color_rgb(35, 110, 50));
+    draw_text(640, 577, "NEW: the piano and violin duet 'Starlit Ending' is now in the Main Menu!");
 
     // buttons
     var _labels = ["Keep Exploring", "Main Menu"];
@@ -103,6 +105,80 @@ if (state == "certificate") {
 }
 
 // ---------------------------------------------------------------
+// NEW: Piano & Violin screen
+// ---------------------------------------------------------------
+if (state == "piano") {
+    draw_sprite_stretched(spr_menu_bg, 0, 0, 0, room_width, room_height);
+    draw_set_alpha(0.6);
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, room_width, room_height, false);
+    draw_set_alpha(1.0);
+    draw_set_color(make_color_rgb(246, 236, 210));
+    draw_roundrect(330, 70, 950, 660, false);
+    draw_set_color(make_color_rgb(180, 135, 45));
+    draw_roundrect(330, 70, 950, 660, true);
+    draw_roundrect(334, 74, 946, 656, true);
+
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_color(make_color_rgb(38, 70, 48));
+    draw_text_transformed(640, 118, "Starlit Ending", 2.4, 2.4, 0);
+    draw_set_color(make_color_rgb(110, 90, 70));
+    draw_text_transformed(640, 155, "Piano and violin duet", 1.2, 1.2, 0);
+
+    // piano keys (decoration: they light up with the beat)
+    var _pos = (global.music_inst != -1 && audio_is_playing(global.music_inst)) ? audio_sound_get_track_position(global.music_inst) : 0;
+    var _len = variable_struct_exists(global.snd, "mus_ending") ? audio_sound_length(global.snd[$ "mus_ending"]) : 1;
+    var _beat = floor(_pos * 124 / 60);
+    for (var w = 0; w < 14; w++) {
+        var _lit = (w == (_beat * 3) mod 14) || (w == (_beat * 3 + 4) mod 14);
+        draw_set_color(_lit ? make_color_rgb(255, 225, 130) : make_color_rgb(255, 253, 246));
+        draw_rectangle(388 + w * 36, 185, 388 + w * 36 + 35, 335, false);
+        draw_set_color(make_color_rgb(90, 75, 60));
+        draw_rectangle(388 + w * 36, 185, 388 + w * 36 + 35, 335, true);
+    }
+    for (var w = 0; w < 13; w++) {
+        if ((w mod 7) == 2 || (w mod 7) == 6) continue;   // no black key after E and B
+        draw_set_color(make_color_rgb(35, 28, 24));
+        draw_rectangle(388 + w * 36 + 25, 185, 388 + w * 36 + 46, 277, false);
+    }
+
+    // progress bar + time
+    draw_set_color(make_color_rgb(215, 200, 170));
+    draw_roundrect(450, 362, 830, 370, false);
+    draw_set_color(make_color_rgb(215, 160, 40));
+    draw_roundrect(450, 362, 450 + 380 * clamp(_pos / max(_len, 1), 0, 1), 370, false);
+    var _time = function(_s) { _s = floor(_s); return string(_s div 60) + ":" + ((_s mod 60 < 10) ? "0" : "") + string(_s mod 60); };
+    draw_set_color(make_color_rgb(110, 90, 70));
+    draw_text(420, 366, _time(_pos));
+    draw_text(860, 366, _time(_len));
+
+    for (var i = 0; i < array_length(piano_items); i++) {
+        var _by = 430 + i * 50;
+        var _sel = (piano_idx == i);
+        draw_set_color(_sel ? make_color_rgb(255, 244, 205) : make_color_rgb(232, 218, 188));
+        draw_roundrect(430, _by - 21, 850, _by + 21, false);
+        draw_set_color(_sel ? make_color_rgb(215, 160, 40) : make_color_rgb(140, 100, 50));
+        draw_roundrect(430, _by - 21, 850, _by + 21, true);
+        if (_sel) draw_roundrect(432, _by - 19, 848, _by + 19, true);
+        draw_set_color(make_color_rgb(60, 38, 20));
+        draw_text_transformed(640, _by, piano_items[i], _sel ? 1.5 : 1.35, _sel ? 1.5 : 1.35, 0);
+    }
+    draw_set_color((string_pos("Saved", piano_msg) == 1) ? make_color_rgb(35, 110, 50) : make_color_rgb(150, 60, 35));
+    var _mw = string_width(piano_msg);
+    var _ms = (_mw > 590) ? 590 / _mw : 1;
+    draw_text_transformed(640, 628, piano_msg, _ms, _ms, 0);
+
+    draw_set_alpha(0.75);
+    draw_set_color(c_white);
+    draw_text(640, room_height - 14, "[W/S] or [Up/Down] Choose     [Enter / Space / E] Select     [Esc] Back");
+    draw_set_alpha(1.0);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    exit;
+}
+
+// ---------------------------------------------------------------
 // NEW: Main menu (shown after the title video)
 // ---------------------------------------------------------------
 var _fade = clamp(menu_t / 20, 0, 1);
@@ -117,9 +193,9 @@ draw_set_alpha(1.0);
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
 
-for (var i = 0; i < 3; i++) {
+for (var i = 0; i < array_length(menu_items); i++) {
     var _bx = room_width / 2;
-    var _by = 520 + i * 62;
+    var _by = menu_y + i * menu_gap;
     var _sel = (menu_idx == i) && (state == "menu");
     var _enabled = (i != 1) || has_save;
     var _w = 150, _h = 24;

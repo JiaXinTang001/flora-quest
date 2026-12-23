@@ -13,6 +13,7 @@ surface_resize(application_surface, _target_w, _target_h);
 // CHANGE: this object now runs the whole start-up flow:
 //   "title"   -> the original Flora Quest title video
 //   "menu"    -> main menu: New Game / Continue / Quit
+//   "piano"   -> NEW: listen to / save the piano and violin duet (after finishing the game)
 //   "confirm" -> asks before a New Game overwrites an existing save
 //   "story"   -> the story intro video (only for New Game)
 //   "ending"      -> NEW: ending video after the Winter exam
@@ -37,9 +38,20 @@ last_mx = mouse_x;      // last mouse position (hover only reacts to real moveme
 last_my = mouse_y;            // 0 = Keep Exploring, 1 = Main Menu
 
 // Main menu
-menu_items = ["New Game", "Continue", "Quit"];
+// CHANGE: "Piano & Violin" is only in the list after the game has been finished
+menu_build = function() {
+    menu_items = scr_piano_unlocked() ? ["New Game", "Continue", "Piano & Violin", "Quit"] : ["New Game", "Continue", "Quit"];
+    menu_y   = (array_length(menu_items) == 4) ? 502 : 520;   // first button
+    menu_gap = (array_length(menu_items) == 4) ? 54 : 62;     // space between buttons
+};
+menu_build();
 menu_idx = 0;
 menu_t = 0;              // frames since the menu appeared (fade-in + input delay)
 confirm_idx = 1;         // 0 = Yes, 1 = No (default No, so a stray key never wipes the save)
 has_save = scr_has_save();
 if (has_save) menu_idx = 1;   // highlight Continue when there is something to continue
+
+// Piano & Violin screen
+piano_items = ["Play from the start", "Save music (MP3)", "Save sheet music (PDF)", "Back"];
+piano_idx = 0;
+piano_msg = "";          // result of the last save

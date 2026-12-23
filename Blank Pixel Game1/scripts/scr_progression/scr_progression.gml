@@ -583,6 +583,7 @@ function trigger_season_advance() {
     if (global.current_season >= 4) {
         global.current_season = 4;
         global.game_complete = true;
+        scr_piano_unlock();   // NEW: the piano and violin duet appears in the main menu
         global.exp_needed = 999999;
         global.last_discovered_plant = "MASTER BOTANIST! You have explored all four seasons!";
         global.toast_timer = 240;
@@ -2130,6 +2131,57 @@ function scr_load_game() {
 function scr_delete_save() {
     if (file_exists(SAVE_FILE)) file_delete(SAVE_FILE);
     global.save_has_journal = false;
+}
+
+// =============================================================
+// NEW: PIANO & VIOLIN DUET - a main menu reward for finishing the game.
+// The unlock is kept in the settings file, so a New Game does not lock it again.
+// =============================================================
+function scr_piano_unlock() {
+    ini_open(SETTINGS_FILE);
+    ini_write_real("unlock", "piano", 1);
+    ini_close();
+}
+
+function scr_piano_unlocked() {
+    ini_open(SETTINGS_FILE);
+    var _open = (ini_read_real("unlock", "piano", 0) == 1);
+    ini_close();
+    if (_open) return true;
+
+    // A save finished before this feature existed also unlocks it
+    if (!file_exists(SAVE_FILE)) return false;
+    var _txt = "";
+    var _f = file_text_open_read(SAVE_FILE);
+    while (!file_text_eof(_f)) { _txt += file_text_read_string(_f); file_text_readln(_f); }
+    file_text_close(_f);
+    try {
+        var _d = json_parse(_txt);
+        if (variable_struct_exists(_d, "game_complete") && _d.game_complete) { scr_piano_unlock(); return true; }
+    } catch (_err) {
+        show_debug_message("Save file could not be read: " + string(_err));
+    }
+    return false;
+}
+
+// Asks where to save, then copies an Included File there. Returns a message for the player.
+function scr_export_file(_file, _filter, _name, _ext) {
+    if (!file_exists(_file)) return "Sorry, this file is missing from the game.";
+    var _to = get_save_filename_ext(_filter, _name, "", "Save " + _name);
+    io_clear();   // the keys used in the Windows box must not reach the menu
+    if (_to == "") return "Not saved.";
+    if (string_lower(filename_ext(_to)) != _ext) _to += _ext;
+    var _buf = buffer_load(_file);
+    if (_buf < 0) return "Sorry, the file could not be read.";
+    var _size = buffer_get_size(_buf);
+    buffer_save(_buf, _to);
+    buffer_delete(_buf);
+
+    // Read it back, so "Saved" is only shown when it is true
+    var _check = file_exists(_to) ? buffer_load(_to) : -1;
+    var _ok = (_check >= 0) && (buffer_get_size(_check) == _size);
+    if (_check >= 0) buffer_delete(_check);
+    return _ok ? ("Saved: " + filename_name(_to)) : "Could not save there. Please try another folder.";
 }
 
 // Fresh progress for "New Game"
