@@ -83,7 +83,7 @@ if (has_journal) {
 // Botanical Examination Modal
 if (_is_exam) {
     if (keyboard_check_pressed(vk_escape)) {
-        global.exam_active = false;
+        scr_exam_leave();   // CHANGE: also stops the professor's voice
     }
     xspd = 0;
     yspd = 0;

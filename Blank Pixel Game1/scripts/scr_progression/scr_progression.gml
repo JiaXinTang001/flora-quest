@@ -7,9 +7,8 @@ if (!variable_global_exists("exam_question_text"))global.exam_question_text = ""
 if (!variable_global_exists("exam_options"))      global.exam_options = ["Option A", "Option B", "Option C"];
 if (!variable_global_exists("exam_correct_idx"))  global.exam_correct_idx = 0;
 if (!variable_global_exists("exam_selected_idx")) global.exam_selected_idx = 0;
-if (!variable_global_exists("exam_feedback_text"))global.exam_feedback_text = "";
-if (!variable_global_exists("exam_feedback_timer"))global.exam_feedback_timer = 0;
-if (!variable_global_exists("exam_feedback_success"))global.exam_feedback_success = false;
+if (!variable_global_exists("exam_state"))        global.exam_state = "question";
+if (!variable_global_exists("exam_reply_text"))   global.exam_reply_text = "";
 
 // Auto Journal Modal Globals (Opens automatically when surveying plants)
 if (!variable_global_exists("journal_auto_active")) global.journal_auto_active = false;
@@ -488,9 +487,8 @@ function scr_start_season_exam(_season) {
     global.exam_active = true;
     global.exam_input_delay = 10; // FIX: short delay before answers are accepted
     global.exam_selected_idx = 0;
-    global.exam_feedback_text = "";
-    global.exam_feedback_timer = 0;
-    global.exam_feedback_success = false;
+    global.exam_state = "question";   // "question" -> "praise" (right) or "explain" (wrong)
+    global.exam_reply_text = "";
     
     var _q_bank = [];
     
@@ -506,7 +504,8 @@ function scr_start_season_exam(_season) {
                         "Burned to produce a dense insecticidal smudge against midges.",
                         "Crushed into an astringent leather-tanning resin."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is a healing poultice for wounds. Daisies contain saponins, which calm inflammation. Crushed leaves were laid on cuts and bruises, and that is how the daisy earned the name Bruisewort."
                 },
                 {
                     plant: "Ginkgo Biloba",
@@ -517,7 +516,8 @@ function scr_start_season_exam(_season) {
                         "Rapidly triggers deep slumber through sedative endorphin release.",
                         "Paralyzes peripheral nerves to numb dental toothaches."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is ginkgolides, which support circulation and memory. They help blood flow through the tiniest vessels of the brain. That is why herbalists connect ginkgo leaves with a clear memory."
                 },
                 {
                     plant: "Primrose (Primula vulgaris)",
@@ -528,7 +528,8 @@ function scr_start_season_exam(_season) {
                         "Ground into a bitter pepper substitute for smoked meats.",
                         "Distilled into a vinegar preservative for leather boots."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is garnish and herbal wine. Primrose blossoms are edible and gently sweet. Country cooks scattered them over spring dishes and fermented them into wine."
                 }
             ];
             break;
@@ -544,7 +545,8 @@ function scr_start_season_exam(_season) {
                         "Exuding subterranean bio-herbicides that sterilize all invasive weeds.",
                         "Filtering carbon monoxide directly through fibrous stem stomata."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is phytoremediation. Sunflower roots draw metals such as lead and arsenic out of the soil and store them inside the plant. When the plants are taken away, the poison leaves with them."
                 },
                 {
                     plant: "Lavender (Lavandula angustifolia)",
@@ -555,7 +557,8 @@ function scr_start_season_exam(_season) {
                         "Caffeine-analog xanthines that temporarily elevate blood oxygenation.",
                         "Menthol crystals that trigger peripheral cold-receptor shivering."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is linalool and linalyl acetate. These fragrant compounds act on GABA receptors, part of the brain's own calming system. That is why the scent of lavender helps people relax."
                 },
                 {
                     plant: "Marigold (Tagetes patula)",
@@ -566,7 +569,8 @@ function scr_start_season_exam(_season) {
                         "Emits high-frequency ultrasonic vibrations to deter tunneling moles.",
                         "Absorbs 90% of soil moisture to dehydrate parasitic fungal spores."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is alpha-terthienyl, released by the roots. It kills root-knot nematodes, tiny worms that attack vegetable roots. That is why gardeners plant marigolds beside their crops."
                 }
             ];
             break;
@@ -582,7 +586,8 @@ function scr_start_season_exam(_season) {
                         "Brewed into a cardiotonic infusion that accelerates winter heart rates.",
                         "Applied to tooth cavities to regenerate calcium enamel."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is hamamelitannins. These tannins tighten the skin and narrow the blood vessels, which slows bleeding and calms swelling. That is why the bark extract is used on small cuts and sore skin."
                 },
                 {
                     plant: "Fly Agaric (Amanita muscaria)",
@@ -593,7 +598,8 @@ function scr_start_season_exam(_season) {
                         "Dried and burned as festive Christmas incense to purify smoky rooms.",
                         "Boiled into an indelible red textile dye for military woolen coats."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is a fly killer, steeped in milk. Flies came to drink and were stunned by the toxins in the mushroom. That is how Fly Agaric got its name. It is poisonous, so never taste it."
                 },
                 {
                     plant: "Goldenrod (Solidago)",
@@ -604,7 +610,8 @@ function scr_start_season_exam(_season) {
                         "Releases airborne pheromones causing deciduous trees to shed old foliage.",
                         "Fixes atmospheric nitrogen into deep subsoil ahead of ground freezes."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is nectar and pollen for Monarch butterflies. Goldenrod blooms late, when most other flowers have faded. It gives the Monarchs fuel for their long journey south."
                 }
             ];
             break;
@@ -620,7 +627,8 @@ function scr_start_season_exam(_season) {
                         "Quinine, an alkaloid that prevents winter malaria fevers.",
                         "Salicin, an organic pain-relieving precursor to commercial aspirin."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is galantamine. It blocks the enzyme that breaks down acetylcholine, a messenger the brain needs for memory. With more of it left, the symptoms of Alzheimer's can ease for a time."
                 },
                 {
                     plant: "Chaga Fungus (Inonotus obliquus)",
@@ -631,7 +639,8 @@ function scr_start_season_exam(_season) {
                         "Produces natural bioluminescent luciferin that preserves game meat without salt.",
                         "Yields high-starch white flour that sustained arctic indigenous expeditions."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is betulinic acid and antioxidants, gathered from birch. Chaga grows slowly on living birch trees for many years. It concentrates these compounds from its host, and that is why healers prized it."
                 },
                 {
                     plant: "St. John's Wort (Hypericum perforatum)",
@@ -642,7 +651,8 @@ function scr_start_season_exam(_season) {
                         "Directly blocks adenosine receptors to mimic the wakefulness of high-dose caffeine.",
                         "Stimulates rapid pancreatic insulin release to elevate morning blood sugar levels."
                     ],
-                    correct: 0
+                    correct: 0,
+                    why: "The right answer is hyperforin and hypericin. They slow the reuptake of serotonin and dopamine, so these mood messengers stay active for longer. It can clash with other medicines, so always ask a doctor first."
                 }
             ];
             break;
@@ -681,24 +691,63 @@ function scr_start_season_exam(_season) {
     global.exam_question_text = _chosen.q;
     global.exam_options       = _opts;
     global.exam_correct_idx   = _new_correct;
+    global.exam_why           = _chosen.why;
+
+    // NEW: the professor reads the question aloud
+    var _s_keys = ["spring", "summer", "autumn", "winter"];
+    global.exam_voice_season = "prof_" + _s_keys[clamp(_season - 1, 0, 3)];
+    global.exam_voice_num    = string(_q_idx + 1);
+    scr_exam_speak();
 }
 
+// NEW: the professor says the line for the current exam state
+// (question, praise or explanation). Also used by [R] Hear Again.
+function scr_exam_speak() {
+    switch (global.exam_state) {
+        case "praise":  scr_voice_play(global.exam_voice_season + "_ok"); break;
+        case "explain": scr_voice_play(global.exam_voice_season + "_a" + global.exam_voice_num); break;
+        default:        scr_voice_play(global.exam_voice_season + "_q" + global.exam_voice_num); break;
+    }
+}
+
+// CHANGE: the professor answers first (praise or explanation); the exam then
+// moves on when the player presses [E] (see scr_exam_continue)
 function scr_submit_exam_answer(_chosen_idx) {
     if (_chosen_idx == global.exam_correct_idx) {
-        global.exam_feedback_success = true;
-        global.exam_feedback_text = "* Correct! Professor Gale Luminous awards your Scholar Certification! Advancing Season... *";
-        global.exam_feedback_timer = 90;
-        
-        // Advance season and evolve the world!
-        trigger_season_advance();
+        // The words match the recordings prof_<season>_ok.ogg
+        var _praise = [
+            "Wonderful! That is exactly right! You have listened closely to the flowers of spring. Come along, summer is waiting for you!",
+            "Excellent work! That is correct! You know the plants of summer well. Now, let us follow the leaves into autumn!",
+            "Splendid! That is the right answer! You notice what others walk past. Wrap up warm, winter is coming!",
+            "Magnificent! Correct once again. You have learned from all four seasons, and I am so proud of you, Master Botanist!"
+        ];
+        global.exam_state = "praise";
+        global.exam_reply_text = _praise[clamp(global.current_season - 1, 0, 3)];
+        scr_sfx("snd_exam_correct", 0.8);
     } else {
-        // CHANGE: a wrong answer gives a NEW question (with shuffled answers),
-        // so the player cannot simply try options 1, 2, 3 on the same question
-        scr_start_season_exam(global.current_season);
-        global.exam_feedback_success = false;
-        global.exam_feedback_text = "Not quite! Here is another question. Press [J] to review your journal notes first.";
-        global.exam_feedback_timer = 180;
+        global.exam_state = "explain";
+        global.exam_reply_text = global.exam_why;
         scr_sfx("snd_exam_wrong", 0.8);
+    }
+    global.exam_input_delay = 10;
+    scr_exam_speak();
+}
+
+// After the professor's reply: right -> next season, wrong -> a NEW question
+// (with shuffled answers), so the player cannot simply try 1, 2, 3
+function scr_exam_continue() {
+    scr_voice_stop();
+    if (global.exam_state == "praise") trigger_season_advance();
+    else scr_start_season_exam(global.current_season);
+}
+
+// [Esc]: step away. After a right answer the pass still counts.
+function scr_exam_leave() {
+    if (global.exam_state == "praise") {
+        scr_exam_continue();
+    } else {
+        scr_voice_stop();
+        global.exam_active = false;
     }
 }
 
@@ -1298,6 +1347,9 @@ function scr_audio_init() {
     var _seasons = ["spring", "summer", "autumn", "winter"];
     for (var s = 0; s < 4; s++) {
         for (var p = 1; p <= 4; p++) array_push(_names, "vo_" + _seasons[s] + "_0" + string(p));
+        // NEW: professor's exam voice (q = question, a = explanation, ok = praise)
+        for (var q = 1; q <= 3; q++) array_push(_names, "prof_" + _seasons[s] + "_q" + string(q), "prof_" + _seasons[s] + "_a" + string(q));
+        array_push(_names, "prof_" + _seasons[s] + "_ok");
     }
     for (var i = 0; i < array_length(_names); i++) {
         var _f = _names[i] + ".ogg";
@@ -1358,9 +1410,12 @@ function scr_music_update() {
 
 // Narrator reads a plant's journal entry ("spring_01" ... "winter_04")
 function scr_voice_plant(_plant_id) {
+    scr_voice_play("vo_" + _plant_id);
+}
+
+// Play one spoken line by file name (stops the line before it)
+function scr_voice_play(_n) {
     scr_voice_stop();
-    scr_audio_init();
-    var _n = "vo_" + _plant_id;
     if (!variable_struct_exists(global.snd, _n)) return;
     global.voice_inst = audio_play_sound(global.snd[$ _n], 8, false);
     audio_sound_gain(global.voice_inst, global.vol_voice / 10, 0);   // Narration Voice setting

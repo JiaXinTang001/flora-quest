@@ -31,7 +31,7 @@ The game saves automatically when you pick up the journal, record a new species 
 
 **In the journal:** A/D changes season, W/S or 1–4 selects a plant, and R reads a recorded entry aloud.
 
-**In an exam:** W/S or 1–3 selects an answer, and E, Space or Enter submits it. J opens the journal to check your notes, and closing it returns you to the same question. Esc steps away from the exam.
+**In an exam:** W/S or 1–3 selects an answer, and E, Space or Enter submits it. J opens the journal to check your notes, and closing it returns you to the same question. Esc steps away from the exam. Professor Gale Luminous reads each question aloud, praises a right answer, and explains the right one after a mistake. R repeats what they said.
 
 ## Plants
 

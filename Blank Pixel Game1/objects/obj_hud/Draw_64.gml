@@ -1140,7 +1140,7 @@ if (variable_global_exists("exam_active") && global.exam_active && !global.journ
     // 1. Animated Examiner Portrait (Professor Gale Luminous)
     var _portrait_x = _mx - (_mw / 2) + 72;
     var _portrait_y = _my - 105;
-    var _is_speaking = (global.exam_feedback_timer > 0) || (floor(current_time / 140) % 3 != 0);
+    var _is_speaking = (global.voice_inst != -1) && audio_is_playing(global.voice_inst);   // CHANGE: talks only while the voice plays
     scr_draw_npc_portrait(_portrait_x, _portrait_y, 82, 94, _is_speaking);
     
     // 2. Question Prompt Box
@@ -1160,6 +1160,14 @@ if (variable_global_exists("exam_active") && global.exam_active && !global.journ
     if (!variable_global_exists("exam_input_delay")) global.exam_input_delay = 0;
     if (global.exam_input_delay > 0) {
         global.exam_input_delay -= 1;
+    } else if (keyboard_check_pressed(ord("R"))) {
+        scr_exam_speak();   // NEW: hear the professor again
+    } else if (global.exam_state != "question") {
+        // NEW: after the professor's praise / explanation
+        if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("E"))) {
+            scr_sfx("snd_ui_select", 0.6);
+            scr_exam_continue();
+        }
     } else {
         // Keyboard navigation input
         if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) {
@@ -1177,9 +1185,6 @@ if (variable_global_exists("exam_active") && global.exam_active && !global.journ
         if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("E"))) {
             scr_submit_exam_answer(global.exam_selected_idx);
         }
-        if (keyboard_check_pressed(vk_escape)) {
-            global.exam_active = false;
-        }
     }
     
     // 3 Multiple-Choice Option Cards
@@ -1187,7 +1192,7 @@ if (variable_global_exists("exam_active") && global.exam_active && !global.journ
     var _opt_h = 58;
     var _opt_gap = 10;
     
-    for (var o = 0; o < 3; o++) {
+    if (global.exam_state == "question") for (var o = 0; o < 3; o++) {
         var _oy = _opt_y_start + o * (_opt_h + _opt_gap);
         var _is_sel = (global.exam_selected_idx == o);
         var _ox1 = _mx - (_mw / 2) + 26;
@@ -1222,24 +1227,44 @@ if (variable_global_exists("exam_active") && global.exam_active && !global.journ
         draw_text_ext(_ox1 + 44, _oy + (_opt_h / 2), global.exam_options[o], 16, _mw - 105);
     }
     
-    // Feedback text bar (if user submitted)
-    if (global.exam_feedback_timer > 0) {
-        global.exam_feedback_timer -= 1;
+    // NEW: the professor's reply (praise, or the right answer and why) replaces the cards
+    if (global.exam_state != "question") {
+        var _good = (global.exam_state == "praise");
+        var _rx1 = _mx - (_mw / 2) + 26;
+        var _rx2 = _mx + (_mw / 2) - 26;
+        var _ry  = _opt_y_start;
+        var _rcol = _good ? make_color_rgb(35, 110, 50) : make_color_rgb(165, 60, 35);
+        draw_set_color(make_color_rgb(255, 248, 225));
+        draw_roundrect(_rx1, _ry, _rx2, _ry + 232, false);
+        draw_set_color(_rcol);
+        draw_roundrect(_rx1, _ry, _rx2, _ry + 232, true);
+        draw_roundrect(_rx1, _ry, _rx2, _ry + 32, false);
+
         draw_set_halign(fa_center);
         draw_set_valign(fa_middle);
-        if (global.exam_feedback_success) {
-            draw_set_color(make_color_rgb(35, 125, 50));
-        } else {
-            draw_set_color(make_color_rgb(180, 40, 30));
-        }
-        draw_text(_mx, _my + 172, global.exam_feedback_text);
+        draw_set_color(c_white);
+        draw_text_transformed(_mx, _ry + 16, _good ? "Correct!" : "Not quite", 1.2, 1.2, 0);
+
+        draw_set_halign(fa_left);
+        draw_set_valign(fa_top);
+        draw_set_color(make_color_rgb(35, 110, 50));
+        draw_text(_rx1 + 18, _ry + 44, "Right answer:");
+        draw_set_color(make_color_rgb(30, 20, 10));
+        draw_text_ext(_rx1 + 18, _ry + 64, global.exam_options[global.exam_correct_idx], 18, _rx2 - _rx1 - 36);
+        draw_set_color(make_color_rgb(110, 50, 25));
+        draw_text(_rx1 + 18, _ry + 112, "Professor Gale Luminous:");
+        draw_set_color(make_color_rgb(30, 20, 10));
+        draw_text_ext(_rx1 + 18, _ry + 132, global.exam_reply_text, 19, _rx2 - _rx1 - 36);
     }
     
     // Bottom Controls Footer
     draw_set_halign(fa_center);
     draw_set_valign(fa_bottom);
     draw_set_color(make_color_rgb(85, 75, 65));
-    draw_text(_mx, _my + (_mh / 2) - 10, "[W/S or 1/2/3] Select  |  [E / Enter] Submit  |  [J] Open Journal (Check Field Notes)  |  [Esc] Step Away");
+    var _exam_hint = "[W/S] Select  |  [E] Submit  |  [R] Hear Again  |  [J] Journal  |  [Esc] Leave";
+    if (global.exam_state == "praise")  _exam_hint = "[E] Continue  |  [R] Hear Again";
+    if (global.exam_state == "explain") _exam_hint = "[E] Next Question  |  [R] Hear Again  |  [J] Journal  |  [Esc] Leave";
+    draw_text(_mx, _my + (_mh / 2) - 10, _exam_hint);
 }
 
 // -------------------------------------------------------------
