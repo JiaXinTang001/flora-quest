@@ -583,7 +583,6 @@ function trigger_season_advance() {
     if (global.current_season >= 4) {
         global.current_season = 4;
         global.game_complete = true;
-        scr_piano_unlock();   // NEW: the piano and violin duet appears in the main menu
         global.exp_needed = 999999;
         global.last_discovered_plant = "MASTER BOTANIST! You have explored all four seasons!";
         global.toast_timer = 240;
@@ -2135,21 +2134,10 @@ function scr_delete_save() {
 
 // =============================================================
 // NEW: PIANO & VIOLIN DUET - a main menu reward for finishing the game.
-// The unlock is kept in the settings file, so a New Game does not lock it again.
+// Only available while the current save has game_complete = true.
+// Starting a New Game erases that save, so it is hidden until the game is finished again.
 // =============================================================
-function scr_piano_unlock() {
-    ini_open(SETTINGS_FILE);
-    ini_write_real("unlock", "piano", 1);
-    ini_close();
-}
-
 function scr_piano_unlocked() {
-    ini_open(SETTINGS_FILE);
-    var _open = (ini_read_real("unlock", "piano", 0) == 1);
-    ini_close();
-    if (_open) return true;
-
-    // A save finished before this feature existed also unlocks it
     if (!file_exists(SAVE_FILE)) return false;
     var _txt = "";
     var _f = file_text_open_read(SAVE_FILE);
@@ -2157,7 +2145,7 @@ function scr_piano_unlocked() {
     file_text_close(_f);
     try {
         var _d = json_parse(_txt);
-        if (variable_struct_exists(_d, "game_complete") && _d.game_complete) { scr_piano_unlock(); return true; }
+        return variable_struct_exists(_d, "game_complete") && bool(_d.game_complete);
     } catch (_err) {
         show_debug_message("Save file could not be read: " + string(_err));
     }
