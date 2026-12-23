@@ -45,7 +45,7 @@ if (instance_exists(Obj_player)) {
     
     // Player presses interact [E] or [Space] (ignored while the journal is open: only [J] works there)
     var _is_journal = (variable_global_exists("journal_open") && global.journal_open) || (variable_global_exists("journal_auto_active") && global.journal_auto_active);
-    if (is_near_player && !_is_journal && (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space))) {
+    if (is_near_player && !_is_journal && global.prof_menu == 0 && (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space))) {
         // Player turns toward Professor Gale Luminous during conversation
         var _p_dir = point_direction(Obj_player.x, Obj_player.y, x, y);
         if (_p_dir >= 45 && _p_dir < 135) Obj_player.face = Obj_player.UP;
@@ -60,10 +60,9 @@ if (instance_exists(Obj_player)) {
                 scr_sfx("snd_ui_select", 0.8);
                 scr_start_season_exam(global.current_season);
             } else if (variable_global_exists("game_complete") && global.game_complete) {
-                // NEW: after the final exam the professor congratulates the player
-                global.last_discovered_plant = "Prof. Gale Luminous: 'Well done, Master Botanist! The valley is yours to explore. Review your Journal [J] anytime.'";
-                global.toast_timer = 240;
-                scr_sfx("snd_ui_select", 0.6);
+                // CHANGE: after the ending the professor offers season travel and non-stop questions
+                // (not during the fanfare, just before the ending video starts)
+                if (!variable_global_exists("ending_timer") || global.ending_timer <= 0) scr_prof_menu_open();
             } else {
                 var _s_idx = variable_global_exists("current_season") ? clamp(global.current_season - 1, 0, 3) : 0;
                 var _s_names = ["Spring", "Summer", "Autumn", "Winter"];

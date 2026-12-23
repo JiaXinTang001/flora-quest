@@ -29,9 +29,11 @@ The game saves automatically when you pick up the journal, record a new species 
 | M | Open or close the map (outdoors) |
 | Esc | Pause; close the map; leave an exam; skip a video |
 
-**In the journal:** A/D changes season, W/S or 1–4 selects a plant, and R reads a recorded entry aloud.
+**In the journal:** A/D changes season, W/S or 1–4 selects a plant, and R reads a recorded entry aloud. Q turns to the plant's Study Notes, which hold the answers to the professor's questions.
 
 **In an exam:** W/S or 1–3 selects an answer, and E, Space or Enter submits it. J opens the journal to check your notes, and closing it returns you to the same question. Esc steps away from the exam. Professor Gale Luminous reads each question aloud, praises a right answer, and explains the right one after a mistake. R repeats what they said.
+
+**After the ending:** choose Keep Exploring, then talk to Professor Gale Luminous outside to travel to Spring, Summer, Autumn or Winter, or to answer questions non-stop. The 62 non-stop questions come from all four seasons and keep going until you press Esc.
 
 ## Plants
 

@@ -8,7 +8,8 @@ var _is_journal = (variable_global_exists("journal_open") && global.journal_open
 
 // NEW: pause menu - freeze while paused, [Esc] opens it (when no journal / exam is open)
 var _paused = variable_global_exists("game_paused") && global.game_paused;
-if (!_paused && !_is_exam && !_is_journal && keyboard_check_pressed(vk_escape)) {
+var _is_prof_menu = variable_global_exists("prof_menu") && global.prof_menu != 0;   // NEW: professor's travel menu
+if (!_paused && !_is_exam && !_is_journal && !_is_prof_menu && keyboard_check_pressed(vk_escape)) {
     if (instance_exists(obj_hud) && obj_hud.map_open) {
         obj_hud.map_open = false;          // Esc closes the big map first
     } else {
@@ -18,7 +19,7 @@ if (!_paused && !_is_exam && !_is_journal && keyboard_check_pressed(vk_escape)) 
         _paused = true;
     }
 }
-if (_paused) {
+if (_paused || _is_prof_menu) {
     xspd = 0;
     yspd = 0;
     sprite_index = sprite_stop[face];

@@ -154,7 +154,7 @@ var _s_names = variable_global_exists("season_names") ? global.season_names : ["
 var _s_name = _s_names[_s_idx];
 
 var _master = variable_global_exists("game_complete") && global.game_complete;
-draw_text(bar_x, bar_y - 4, "LV " + string(global.player_level) + "  -  " + (_master ? "Master Botanist" : (_s_name + " Season")));
+draw_text(bar_x, bar_y - 4, "LV " + string(global.player_level) + "  -  " + (_master ? ("Master Botanist  -  " + _s_name) : (_s_name + " Season")));
 
 // Outer Shadow
 draw_set_color(c_black);
@@ -193,7 +193,8 @@ if (instance_exists(Obj_player)) {
 var _map_block = (variable_global_exists("game_paused") && global.game_paused)
     || (variable_global_exists("journal_open") && global.journal_open)
               || (variable_global_exists("journal_auto_active") && global.journal_auto_active)
-              || (variable_global_exists("exam_active") && global.exam_active);
+              || (variable_global_exists("exam_active") && global.exam_active)
+              || global.prof_menu != 0;
 if (room == start_LV1 && instance_exists(Obj_player)) {
     if (!_map_block && keyboard_check_pressed(ord("M"))) map_open = !map_open;
     if (_map_block) map_open = false;
@@ -417,6 +418,7 @@ if (_is_journal) {
         jr_flip_t = -1;
         jr_last_page = journal_page;
         jr_last_entry = "";
+        jr_study = false;   // NEW: false = field observations, true = Study Notes ([Q])
     }
     if (variable_global_exists("journal_anim_skip") && global.journal_anim_skip) {
         global.journal_anim_skip = false;   // a key press skips the animation
@@ -550,6 +552,11 @@ if (_is_journal) {
     var _o_fact = _o_hid + string_length(_entry.hidden_use);
     var _o_end  = _o_fact + string_length(_entry.fact);
     _jr_writing = _wr_on && (_wc < _o_end);
+    // NEW: [Q] turns between the field observations and the Study Notes
+    if (!_jr_writing && keyboard_check_pressed(ord("Q"))) {
+        jr_study = !jr_study;
+        scr_sfx("snd_page_flip", 0.6);
+    }
     var _reveal = function(_str, _off, _cnt) {
         return string_copy(_str, 1, clamp(_cnt - _off, 0, string_length(_str)));
     };
@@ -675,7 +682,7 @@ if (_is_journal) {
     draw_set_halign(fa_center);
     draw_set_valign(fa_middle);
     draw_set_color(make_color_rgb(70, 50, 30));
-    draw_text(_lx + (_lw / 2), _pill_y + 12, _entry.season_name + " Season  -  Level " + string(_entry.season_num));
+    draw_text(_lx + (_lw / 2), _pill_y + 12, _entry.season_name + "  -  Level " + string(_entry.season_num));
     
     // Official Seal Badge
     var _seal_y = _ly + 268;
@@ -686,7 +693,7 @@ if (_is_journal) {
     draw_roundrect(_lx + 15, _seal_y, _lx + _lw - 15, _seal_y + 36, true);
     
     draw_set_color(make_color_rgb(245, 245, 215));
-    draw_text(_lx + (_lw / 2), _seal_y + 18, _is_found ? (_jr_writing ? "INSCRIBING..." : "INSCRIBED IN HERBARIUM") : "* FIELD SPECIMEN TO SURVEY");
+    draw_text(_lx + (_lw / 2), _seal_y + 18, _is_found ? (_jr_writing ? "INSCRIBING..." : "INSCRIBED IN HERBARIUM") : "NOT YET RECORDED");
     
     // ---------------------------------------------------------
     // Right Page: Inscribed Botanical Data (Width: 515px)
@@ -698,6 +705,29 @@ if (_is_journal) {
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     
+    // NEW: STUDY NOTES page - classification, structure, exam science and safety
+    if (jr_study) {
+        draw_set_color(make_color_rgb(115, 65, 30));
+        draw_text(_rx + 4, _ry + 2, "Study Notes for the Professor's Questions:");
+        var _notes  = scr_get_plant_study_notes(_entry.id);
+        var _heads  = ["CLASSIFICATION", "STRUCTURE", "EXAM SCIENCE", "SAFETY"];
+        var _hcols  = [make_color_rgb(38, 55, 75), make_color_rgb(45, 75, 45), make_color_rgb(95, 60, 120), make_color_rgb(150, 45, 30)];
+        var _nh     = [104, 104, 104, 56];
+        var _ny     = _ry + 24;
+        for (var sn = 0; sn < 4; sn++) {
+            draw_set_color((sn == 2) ? make_color_rgb(255, 248, 230) : make_color_rgb(243, 237, 224));
+            draw_roundrect(_rx, _ny, _rx + _rw, _ny + _nh[sn], false);
+            draw_set_color((sn == 2) ? make_color_rgb(215, 165, 55) : make_color_rgb(205, 190, 165));
+            draw_roundrect(_rx, _ny, _rx + _rw, _ny + _nh[sn], true);
+            draw_set_color(_hcols[sn]);
+            draw_roundrect(_rx + 8, _ny + 5, _rx + 24 + string_width(_heads[sn]), _ny + 25, false);
+            draw_set_color(make_color_rgb(245, 240, 225));
+            draw_text(_rx + 16, _ny + 7, _heads[sn]);
+            draw_set_color(make_color_rgb(25, 20, 15));
+            draw_text_ext(_rx + 14, _ny + 30, _is_found ? _notes[sn] : "Locked - discover this plant first.", 18, _rw - 28);
+            _ny += _nh[sn] + 6;
+        }
+    } else {
     // Inscribing quill indicator header
     draw_set_color(make_color_rgb(115, 65, 30));
     draw_text(_rx + 4, _ry + 2, "Botanist's Field Observations:");
@@ -757,7 +787,8 @@ if (_is_journal) {
     // Body Text
     draw_set_color(make_color_rgb(25, 20, 15));
     draw_text_ext(_rx + 14, _box3_y + 32, _is_found ? _reveal(_entry.fact, _o_fact, _wc) : "Locked - discover this plant first.", 18, _rw - 28);
-    
+    } // end of the field observations page
+
     // ---------------------------------------------------------
     // Bottom Action Prompt Bar
     // ---------------------------------------------------------
@@ -766,7 +797,7 @@ if (_is_journal) {
     draw_set_valign(fa_middle);
     
     var _close_label = (variable_global_exists("exam_active") && global.exam_active) ? "Close & Return to Exam" : "Close & Continue Exploring";
-    var _close_hint = "[J] " + _close_label + "   |   [A / D] Season   |   [W / S] Plant";
+    var _close_hint = "[J] " + _close_label + (jr_study ? "  |  [Q] Observations" : "  |  [Q] Study Notes") + "  |  [A/D] Season  |  [W/S] Plant";
     var _ch_w = string_width(_close_hint) + 28;
     
     draw_set_color(make_color_rgb(35, 30, 24));
@@ -1135,7 +1166,8 @@ if (variable_global_exists("exam_active") && global.exam_active && !global.journ
     draw_set_color(make_color_rgb(205, 235, 215));
     var _s_names = ["Spring", "Summer", "Autumn", "Winter"];
     var _s_idx = variable_global_exists("current_season") ? clamp(global.current_season - 1, 0, 3) : 0;
-    draw_text(_mx, _my - (_mh / 2) + 50, "Examiner: Professor Gale Luminous  -  Season " + string(global.current_season) + " (" + _s_names[_s_idx] + ") Certification");
+    if (global.exam_practice) draw_text(_mx, _my - (_mh / 2) + 50, "Non-stop Questions  -  Right answers: " + string(global.practice_right) + " of " + string(global.practice_total));
+    else draw_text(_mx, _my - (_mh / 2) + 50, "Examiner: Professor Gale Luminous  -  Season " + string(global.current_season) + " (" + _s_names[_s_idx] + ") Certification");
     
     // 1. Animated Examiner Portrait (Professor Gale Luminous)
     var _portrait_x = _mx - (_mw / 2) + 72;
@@ -1150,7 +1182,9 @@ if (variable_global_exists("exam_active") && global.exam_active && !global.journ
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     draw_set_color(make_color_rgb(110, 50, 25));
-    draw_text(_text_x, _my - 148, "Specimen: " + global.exam_plant_name + "  [" + global.exam_category + "]");
+    var _spec_text = "Specimen: " + global.exam_plant_name + "  [" + global.exam_category + "]";
+    var _spec_scale = min(1, _text_w / string_width(_spec_text));
+    draw_text_transformed(_text_x, _my - 148, _spec_text, _spec_scale, _spec_scale, 0);
     
     draw_set_color(make_color_rgb(25, 20, 15)); // Deep dark ink
     draw_text_ext(_text_x, _my - 124, global.exam_question_text, 18, _text_w);
@@ -1262,9 +1296,91 @@ if (variable_global_exists("exam_active") && global.exam_active && !global.journ
     draw_set_valign(fa_bottom);
     draw_set_color(make_color_rgb(85, 75, 65));
     var _exam_hint = "[W/S] Select  |  [E] Submit  |  [R] Hear Again  |  [J] Journal  |  [Esc] Leave";
-    if (global.exam_state == "praise")  _exam_hint = "[E] Continue  |  [R] Hear Again";
-    if (global.exam_state == "explain") _exam_hint = "[E] Next Question  |  [R] Hear Again  |  [J] Journal  |  [Esc] Leave";
+    if (global.exam_state == "praise" && !global.exam_practice) _exam_hint = "[E] Continue  |  [R] Hear Again";
+    else if (global.exam_state != "question") _exam_hint = "[E] Next Question  |  [R] Hear Again  |  [J] Journal  |  [Esc] Leave";
     draw_text(_mx, _my + (_mh / 2) - 10, _exam_hint);
+}
+
+// -------------------------------------------------------------
+// 4B. NEW: KEEP EXPLORING MENU - travel to a season or answer questions non-stop
+// (input is handled here, after every Step event, so the key that closes the
+// menu cannot also open the pause menu or talk to the professor again)
+// -------------------------------------------------------------
+if (global.prof_menu == 1) {
+    global.prof_menu_t += 1;
+    var _places = ["Travel to Spring", "Travel to Summer", "Travel to Autumn", "Travel to Winter", "Answer Questions (non-stop)", "Goodbye"];
+    var _pcount = array_length(_places);
+    var _here = global.current_season - 1;
+
+    draw_set_alpha(0.62);
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, _gw, _gh, false);
+    draw_set_alpha(1.0);
+    var _tw2 = 600, _th2 = 410;
+    var _tx1 = _gw / 2 - _tw2 / 2, _ty1 = _gh / 2 - _th2 / 2;
+    draw_set_color(make_color_rgb(246, 236, 210));
+    draw_roundrect(_tx1, _ty1, _tx1 + _tw2, _ty1 + _th2, false);
+    draw_set_color(make_color_rgb(180, 135, 45));
+    draw_roundrect(_tx1, _ty1, _tx1 + _tw2, _ty1 + _th2, true);
+    draw_roundrect(_tx1 + 3, _ty1 + 3, _tx1 + _tw2 - 3, _ty1 + _th2 - 3, true);
+    draw_set_color(make_color_rgb(38, 70, 48));
+    draw_roundrect(_tx1 + 12, _ty1 + 12, _tx1 + _tw2 - 12, _ty1 + 76, false);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_color(make_color_rgb(255, 235, 170));
+    draw_text_transformed(_gw / 2, _ty1 + 33, "Professor Gale Luminous", 1.3, 1.3, 0);
+    draw_set_color(make_color_rgb(205, 235, 215));
+    draw_text(_gw / 2, _ty1 + 60, "Which season shall we visit?");
+
+    var _dots = [make_color_rgb(255, 150, 190), make_color_rgb(245, 195, 50), make_color_rgb(220, 105, 40), make_color_rgb(120, 185, 240)];
+    for (var i = 0; i < _pcount; i++) {
+        var _iy2 = _ty1 + 108 + i * 44;
+        var _on = (global.prof_menu_idx == i);
+        if (_on) {
+            draw_set_color(make_color_rgb(255, 244, 205));
+            draw_roundrect(_tx1 + 24, _iy2 - 18, _tx1 + _tw2 - 24, _iy2 + 18, false);
+            draw_set_color(make_color_rgb(215, 160, 40));
+            draw_roundrect(_tx1 + 24, _iy2 - 18, _tx1 + _tw2 - 24, _iy2 + 18, true);
+        }
+        if (i < 4) {
+            draw_set_color(_dots[i]);
+            draw_circle(_tx1 + 50, _iy2, 8, false);
+        }
+        draw_set_halign(fa_left);
+        draw_set_color((i == _here) ? make_color_rgb(150, 135, 115) : (_on ? make_color_rgb(40, 25, 12) : make_color_rgb(95, 75, 55)));
+        draw_text_transformed(_tx1 + 74, _iy2, _places[i] + ((i == _here) ? "  (you are here)" : ""), 1.25, 1.25, 0);
+    }
+    draw_set_halign(fa_center);
+    draw_set_color(make_color_rgb(110, 90, 70));
+    draw_text(_gw / 2, _ty1 + _th2 - 22, "[W/S] Choose   [E] Select   [Esc] Close");
+
+    if (global.prof_menu_t > 10) {
+        if (keyboard_check_pressed(vk_up)   || keyboard_check_pressed(ord("W"))) { global.prof_menu_idx = (global.prof_menu_idx - 1 + _pcount) mod _pcount; scr_sfx("snd_ui_move", 0.6); }
+        if (keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))) { global.prof_menu_idx = (global.prof_menu_idx + 1) mod _pcount; scr_sfx("snd_ui_move", 0.6); }
+        if (keyboard_check_pressed(vk_escape)) {
+            global.prof_menu = 0;
+            scr_voice_stop();
+            scr_sfx("snd_ui_select", 0.6);
+        } else if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || keyboard_check_pressed(ord("E"))) {
+            if (global.prof_menu_idx == _here) {
+                scr_sfx("snd_blocked", 0.7);          // already in this season
+            } else {
+                scr_voice_stop();
+                scr_sfx("snd_ui_select", 0.8);
+                if (global.prof_menu_idx < 4) { global.prof_menu = 2; global.prof_menu_t = 0; }
+                else { global.prof_menu = 0; if (global.prof_menu_idx == 4) scr_practice_start(); }
+            }
+        }
+    }
+} else if (global.prof_menu == 2) {
+    // Travelling: fade out, change the season while the screen is covered, fade in
+    global.prof_menu_t += 1;
+    if (global.prof_menu_t == 30) scr_travel_to_season(global.prof_menu_idx + 1);
+    draw_set_alpha(clamp((global.prof_menu_t <= 40) ? global.prof_menu_t / 28 : (70 - global.prof_menu_t) / 28, 0, 1));
+    draw_set_color(make_color_rgb(235, 245, 255));
+    draw_rectangle(0, 0, _gw, _gh, false);
+    draw_set_alpha(1.0);
+    if (global.prof_menu_t >= 70) global.prof_menu = 0;
 }
 
 // -------------------------------------------------------------

@@ -80,6 +80,7 @@ if (variable_global_exists("ending_timer") && global.ending_timer > 0) {
         global.journal_open = false;
         global.journal_auto_active = false;
         global.exam_active = false;
+        global.prof_menu = 0;
         map_open = false;
         scr_voice_stop();
         scr_music("");

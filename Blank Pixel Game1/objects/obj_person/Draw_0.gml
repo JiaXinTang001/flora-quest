@@ -23,7 +23,7 @@ gpu_set_blendmode(bm_normal);
 // 2. Animated Scholarly Speech Bubble when near
 if (speech_bubble_alpha > 0.05 && (!variable_global_exists("exam_active") || !global.exam_active)) {
     var _sy = y - 230 + sin(bob_timer * 0.9) * 2; // CHANGE: raised for bigger NPC
-    var _bubble_msg = (variable_global_exists("season_exam_ready") && global.season_exam_ready) ? "Greetings Botanist! Ready for evaluation?" : ((variable_global_exists("game_complete") && global.game_complete) ? "Splendid work, Master Botanist!" : "Survey the wild flora & record in your Journal [J]!");
+    var _bubble_msg = (variable_global_exists("season_exam_ready") && global.season_exam_ready) ? "Greetings Botanist! Ready for evaluation?" : ((variable_global_exists("game_complete") && global.game_complete) ? "Where shall we go, Master Botanist?" : "Survey the wild flora & record in your Journal [J]!");
     var _bw = string_width(_bubble_msg) + 16;
     var _bh = 22;
     
@@ -85,7 +85,7 @@ if (variable_global_exists("season_exam_ready") && global.season_exam_ready) {
 // 6. Proximity Interaction Prompt [E]
 if (prompt_alpha > 0.05) {
     var _py = y - 196 + sin(bob_timer * 0.8) * 2; // CHANGE: raised for bigger NPC
-    var _prompt_text = (variable_global_exists("season_exam_ready") && global.season_exam_ready) ? "[E] Take Botanical Exam" : "[E] Talk to Prof. Gale Luminous";
+    var _prompt_text = (variable_global_exists("season_exam_ready") && global.season_exam_ready) ? "[E] Take Botanical Exam" : ((variable_global_exists("game_complete") && global.game_complete) ? "[E] Travel / Answer Questions" : "[E] Talk to Prof. Gale Luminous");
     var _tw = string_width(_prompt_text) + 14;
     var _th = 18;
     

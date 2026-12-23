@@ -9,6 +9,8 @@ if (!variable_global_exists("exam_correct_idx"))  global.exam_correct_idx = 0;
 if (!variable_global_exists("exam_selected_idx")) global.exam_selected_idx = 0;
 if (!variable_global_exists("exam_state"))        global.exam_state = "question";
 if (!variable_global_exists("exam_reply_text"))   global.exam_reply_text = "";
+if (!variable_global_exists("exam_practice"))     global.exam_practice = false; // true = non-stop questions after the ending
+if (!variable_global_exists("prof_menu"))         global.prof_menu = 0;         // 0 = closed, 1 = open, 2 = travelling
 
 // Auto Journal Modal Globals (Opens automatically when surveying plants)
 if (!variable_global_exists("journal_auto_active")) global.journal_auto_active = false;
@@ -102,7 +104,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_num: 2,
                 general_use: "Companion plant in organic agriculture; petals fed to poultry to enhance natural yolk color.",
                 hidden_use: "Roots exude alpha-terthienyl, an organic nematicide that kills subterranean root-knot nematodes.",
-                fact: "Vibrant composite blooms producing natural pyrethrum insect deterrents.",
+                fact: "Vibrant composite blooms, grown beside crops because the plant makes natural pest-fighting thiophenes.",
                 exp: 60
             };
         case "summer_04":
@@ -138,7 +140,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 latin: "Dendrophylax lindenii",
                 season_name: "Autumn",
                 season_num: 3,
-                general_use: "Rare protected swamp epiphyte pollinated exclusively by the giant sphinx moth.",
+                general_use: "Rare protected swamp epiphyte pollinated by large hawk moths, including the giant sphinx moth.",
                 hidden_use: "Completely leafless; photosynthetic velamen roots absorb humidity and canopy atmospheric nutrients.",
                 fact: "Ghostly white blossom suspended in mid-air, resembling a floating white frog.",
                 exp: 75
@@ -150,7 +152,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 latin: "Hamamelis virginiana",
                 season_name: "Autumn",
                 season_num: 3,
-                general_use: "Fragrant winter-blooming garden shrub bearing spider-like golden ribbons.",
+                general_use: "Fragrant autumn-blooming garden shrub bearing spider-like golden ribbons.",
                 hidden_use: "Bark distilled into a medicinal astringent rich in hamamelitannins that rapidly constrict blood vessels.",
                 fact: "Blooms in late autumn as leaves drop, ejecting ripe seed capsules up to 30 feet away.",
                 exp: 75
@@ -190,7 +192,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_num: 4,
                 general_use: "Herbal tea plant; flowers infused in olive oil to create a vibrant ruby-red topical wound salve.",
                 hidden_use: "Leaf dots contain hypericin and hyperforin, potent natural reuptake inhibitors for depression.",
-                fact: "Translucent dots on petals are glandular storage vesicles containing concentrated essential resin.",
+                fact: "Translucent dots on the leaves are tiny oil glands that look like holes when held up to the light.",
                 exp: 90
             };
         case "winter_03":
@@ -219,6 +221,129 @@ function scr_get_plant_catalog_entry(_plant_id) {
             };
     }
     return noone;
+}
+
+// =============================================================
+// NEW: STUDY NOTES - the second journal page of every plant ([Q]).
+// They hold the answers to the professor's questions.
+// Order: classification, structure, exam science, safety
+// =============================================================
+function scr_get_plant_study_notes(_plant_id) {
+    switch (_plant_id) {
+        case "spring_01":
+            return [
+                "Family Asteraceae (daisy family). A flowering plant and a dicot: its seeds have two seed leaves (cotyledons). A perennial, so it lives for years.",
+                "One 'flower' is really a head of many tiny flowers (florets). White ray florets attract insects. Yellow disc florets hold male and female parts.",
+                "Pollen is made in the anther and lands on the stigma. A pollen tube grows to the ovule. After fertilisation the ovule becomes the seed.",
+                "Can affect people allergic to the daisy family."
+            ];
+        case "spring_02":
+            return [
+                "Family Primulaceae. A perennial dicot. The name comes from the Latin 'prima rosa', first rose, because it flowers so early.",
+                "Pin flowers have a long style and low anthers. Thrum flowers have a short style and high anthers. Colour, scent and nectar attract insects.",
+                "Insects carry pollen between pin and thrum plants. This cross-pollination mixes genes from two parents, so the offspring show more variation.",
+                "Touching primulas gives some people a rash."
+            ];
+        case "spring_03":
+            return [
+                "Family Ranunculaceae (buttercup family). A perennial dicot. It spreads very slowly, so a carpet of it is a sign of ancient woodland.",
+                "No true petals: the white parts are sepals. A rhizome, an underground stem that grows sideways, stores food and sends up new shoots.",
+                "Plants from a rhizome are clones: this is asexual reproduction. It flowers early, before tree leaves block the light for photosynthesis.",
+                "Poisonous. Fresh sap can blister the skin."
+            ];
+        case "spring_04":
+            return [
+                "A gymnosperm: its seeds are naked, not enclosed in an ovary. It is the only living species of its whole group.",
+                "Fan-shaped leaves with veins that fork in two. Each tree is either male or female (dioecious). The leaves turn gold and fall in autumn.",
+                "Water evaporates from the leaves and pulls more water up the xylem. This is the transpiration pull. Phloem carries sugar instead.",
+                "Raw seeds are poisonous. Ask a doctor first."
+            ];
+        case "summer_01":
+            return [
+                "Family Ericaceae (heather family). A true flowering plant, but it has no chlorophyll, so it is white instead of green.",
+                "Its leaves are only small scales. Its roots join with a fungus, and that fungus is joined to the roots of living trees.",
+                "Green plants make glucose from carbon dioxide, water and light. The Ghost Plant cannot, so it takes tree sugar through the fungus.",
+                "May be poisonous. Do not eat it."
+            ];
+        case "summer_02":
+            return [
+                "Family Lamiaceae (mint family), known for square stems and leaves in opposite pairs. An evergreen shrub from dry, sunny hills.",
+                "Narrow leaves with a thick waxy cuticle lose little water. Tiny glands on the surface make and store the scented oil.",
+                "Transpiration is the loss of water vapour from leaves, mostly through stomata. It is fastest when the air is hot, dry and windy.",
+                "Never swallow the essential oil."
+            ];
+        case "summer_03":
+            return [
+                "Family Asteraceae. French Marigold is an annual: it grows, flowers, makes seed and dies within one year.",
+                "Each head is made of many florets. Thousands of tiny root hairs give the roots a large surface area for taking in water and minerals.",
+                "Water enters root hairs by osmosis. Mineral ions enter by active transport, which needs energy from respiration.",
+                "The sap can irritate the skin."
+            ];
+        case "summer_04":
+            return [
+                "Family Asteraceae. An annual dicot, grown around the world for its oil-rich seeds.",
+                "The centre holds hundreds of disc florets in spirals. Each one can make a single fruit, which we call a seed. Phloem brings them sugar.",
+                "Auxin gathers on the shaded side of a young stem. Those cells grow longer, so it bends to the light. Full-grown heads face east.",
+                "Never eat plants used to clean polluted soil."
+            ];
+        case "autumn_01":
+            return [
+                "Not a plant: it is in the kingdom Fungi. Its cell walls are made of chitin. Plant cell walls are made of cellulose.",
+                "The mushroom is only the fruiting body, and it releases spores. The main body is a web of fine threads (hyphae) in the soil.",
+                "It joins with birch roots. The fungus brings water and minerals, and the tree gives sugar. Both benefit, so this is mutualism.",
+                "Poisonous. Never eat it."
+            ];
+        case "autumn_02":
+            return [
+                "Family Orchidaceae. A monocot, so its flower parts come in threes. It is an endangered species of Florida and Cuba.",
+                "An epiphyte: it grows on trees but takes no food from them. Spongy velamen around its roots soaks up rain and mist.",
+                "It has no leaves, so its green roots photosynthesise. Its dust-like seeds hold almost no food and need a fungus to start growing.",
+                "Protected. Never take one from the wild."
+            ];
+        case "autumn_03":
+            return [
+                "Family Hamamelidaceae. A deciduous shrub: it drops its leaves for part of the year, which saves water in winter.",
+                "Four yellow petals like thin ribbons. Woody capsules dry out, squeeze the seeds and shoot them several metres away.",
+                "Spreading seeds is called dispersal. Seedlings far from the parent compete less for light, water and minerals.",
+                "For skin only. Do not drink it."
+            ];
+        case "autumn_04":
+            return [
+                "Family Asteraceae. Solidago is its genus. A scientific name has two parts: the genus first, then the species.",
+                "Tall stems with many small yellow flower heads. The pollen is heavy and sticky, so insects carry it, not the wind.",
+                "A producer: it makes its own food and starts food chains. Hay fever is mostly caused by ragweed, whose light pollen blows on the wind.",
+                "Can affect people allergic to the daisy family."
+            ];
+        case "winter_01":
+            return [
+                "Family Aquifoliaceae. An evergreen: it keeps its leaves all year. Male and female flowers grow on separate trees (dioecious).",
+                "Shiny leaves with a waxy cuticle save water. Lower leaves are pricklier, which protects them from grazing animals.",
+                "After fertilisation the ovary becomes the fruit and the ovules become seeds. Birds eat the red berries and spread the seeds.",
+                "Berries are poisonous to people and pets."
+            ];
+        case "winter_02":
+            return [
+                "Family Hypericaceae. A perennial herb. It flowers in summer. In winter you find its dry stems and seed heads.",
+                "Hold a leaf up to the light: the clear dots look like holes, but they are glands that hold oil. 'Perforatum' means pierced.",
+                "Enzymes speed up chemical reactions. This herb increases some liver enzymes, so other medicines are broken down too fast.",
+                "Weakens many medicines. Ask a doctor first."
+            ];
+        case "winter_03":
+            return [
+                "A fungus, not a plant, from the group Basidiomycota. The black lump on the birch is called a sterile conk.",
+                "The conk is a hard mass of fungal threads. Its black surface is rich in melanin, a pigment also found in human skin and hair.",
+                "A parasite: it feeds on a living birch and harms it. It releases enzymes that digest the wood, then absorbs the digested food.",
+                "High in oxalates, which can harm kidneys."
+            ];
+        case "winter_04":
+            return [
+                "Family Amaryllidaceae. A perennial monocot, so its leaves have parallel veins and its flower parts come in threes.",
+                "It grows from a bulb, an underground food store made of thick, fleshy leaves. That food lets it grow very early in the year.",
+                "Enzymes work more slowly in the cold, so most plants stop growing. Snowdrop bulbs also divide to make identical new plants.",
+                "Poisonous, especially the bulbs."
+            ];
+    }
+    return ["", "", "", ""];
 }
 
 function scr_open_journal_auto(_plant_id, _is_new) {
@@ -483,13 +608,12 @@ function trigger_season_advance() {
     scr_save_game(); // autosave after passing an exam
 }
 
-function scr_start_season_exam(_season) {
-    global.exam_active = true;
-    global.exam_input_delay = 10; // FIX: short delay before answers are accepted
-    global.exam_selected_idx = 0;
-    global.exam_state = "question";   // "question" -> "praise" (right) or "explain" (wrong)
-    global.exam_reply_text = "";
-    
+// =============================================================
+// EXAM QUESTIONS. To add one, copy a { ... } block into its season.
+// It is used by the season exam AND the non-stop questions.
+// Voice files (optional): prof_<season>_q<number>.ogg and _a<number>.ogg
+// =============================================================
+function scr_exam_questions(_season) {
     var _q_bank = [];
     
     switch (_season) {
@@ -530,6 +654,162 @@ function scr_start_season_exam(_season) {
                     ],
                     correct: 0,
                     why: "The right answer is garnish and herbal wine. Primrose blossoms are edible and gently sweet. Country cooks scattered them over spring dishes and fermented them into wine."
+                },
+                {
+                    plant: "Common Daisy",
+                    cat: "Flower Structure",
+                    q: "A daisy looks like one flower. What is it really?",
+                    opts: [
+                        "A head made of many tiny flowers called florets.",
+                        "One large flower with many separate stamens.",
+                        "A ring of coloured leaves around a single seed."
+                    ],
+                    correct: 0,
+                    why: "The right answer is a head of many tiny flowers. Each white ray and each yellow dot in the middle is its own small flower, called a floret."
+                },
+                {
+                    plant: "Common Daisy",
+                    cat: "Plant Groups",
+                    q: "The daisy is a dicot. What does a dicot seed contain?",
+                    opts: [
+                        "Two seed leaves, called cotyledons.",
+                        "One seed leaf, called a cotyledon.",
+                        "No seed leaves, only spores."
+                    ],
+                    correct: 0,
+                    why: "The right answer is two seed leaves. The prefix di means two. Monocots, such as grasses, have only one seed leaf."
+                },
+                {
+                    plant: "Common Daisy",
+                    cat: "Sexual Reproduction",
+                    q: "In which part of a flower is pollen made?",
+                    opts: [
+                        "The anther.",
+                        "The stigma.",
+                        "The ovary."
+                    ],
+                    correct: 0,
+                    why: "The right answer is the anther. It is the top part of the stamen, the male part of a flower. The stigma is where pollen lands."
+                },
+                {
+                    plant: "Common Daisy",
+                    cat: "Sexual Reproduction",
+                    q: "After fertilisation, what does the ovule become?",
+                    opts: [
+                        "The seed.",
+                        "The fruit.",
+                        "The petal."
+                    ],
+                    correct: 0,
+                    why: "The right answer is the seed. The fertilised ovule grows into a seed, while the ovary around it becomes the fruit."
+                },
+                {
+                    plant: "Primrose",
+                    cat: "Pollination",
+                    q: "What is the difference between pin and thrum primroses?",
+                    opts: [
+                        "The heights of the style and anthers are swapped.",
+                        "Pin plants are male and thrum plants are female.",
+                        "Pin flowers open by day and thrum flowers by night."
+                    ],
+                    correct: 0,
+                    why: "The right answer is the heights of the style and anthers. Pin flowers have a long style and low anthers. Thrum flowers have a short style and high anthers."
+                },
+                {
+                    plant: "Primrose",
+                    cat: "Variation",
+                    q: "What is the main advantage of cross-pollination?",
+                    opts: [
+                        "It increases genetic variation in the offspring.",
+                        "It makes every offspring identical to the parent.",
+                        "It lets the plant make seeds without pollen."
+                    ],
+                    correct: 0,
+                    why: "The right answer is more genetic variation. Genes from two parents are mixed, so some of the offspring may survive better when conditions change."
+                },
+                {
+                    plant: "Primrose",
+                    cat: "Pollination",
+                    q: "Primroses are pollinated by insects. Which features suit this?",
+                    opts: [
+                        "Coloured petals, scent and nectar.",
+                        "Tiny green flowers and very light pollen.",
+                        "Long feathery stigmas hanging in the wind."
+                    ],
+                    correct: 0,
+                    why: "The right answer is coloured petals, scent and nectar. They attract insects. Light pollen and feathery stigmas belong to flowers that use the wind."
+                },
+                {
+                    plant: "Wood Anemone",
+                    cat: "Plant Structure",
+                    q: "Wood Anemone spreads by a rhizome. What is a rhizome?",
+                    opts: [
+                        "An underground stem that grows sideways.",
+                        "A root that grows up into the air.",
+                        "A seed pod that opens under the soil."
+                    ],
+                    correct: 0,
+                    why: "The right answer is an underground stem. It grows sideways through the soil, stores food and sends up new shoots."
+                },
+                {
+                    plant: "Wood Anemone",
+                    cat: "Asexual Reproduction",
+                    q: "New plants grow from a Wood Anemone rhizome. How do their genes compare with the parent?",
+                    opts: [
+                        "They are identical to the parent.",
+                        "Half of them come from another plant.",
+                        "They are completely different."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that they are identical. Growing from a rhizome is asexual reproduction. Only one parent is needed, so the new plants are clones."
+                },
+                {
+                    plant: "Wood Anemone",
+                    cat: "Photosynthesis",
+                    q: "Why does Wood Anemone flower before the trees grow their leaves?",
+                    opts: [
+                        "More light reaches the ground for photosynthesis.",
+                        "The soil has no water later in the year.",
+                        "Tree leaves give off a gas that kills flowers."
+                    ],
+                    correct: 0,
+                    why: "The right answer is more light. Once the tree leaves open, the woodland floor becomes shady, and there is less light for photosynthesis."
+                },
+                {
+                    plant: "Ginkgo Biloba",
+                    cat: "Plant Groups",
+                    q: "Ginkgo is a gymnosperm. What does that mean?",
+                    opts: [
+                        "Its seeds are not enclosed in an ovary.",
+                        "It makes spores and never makes seeds.",
+                        "Its flowers always have three petals."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that its seeds are not enclosed in an ovary. Gymnosperm means naked seed. Flowering plants keep their seeds inside an ovary."
+                },
+                {
+                    plant: "Ginkgo Biloba",
+                    cat: "Transport in Plants",
+                    q: "Which tissue carries water from the roots to the leaves of a tall Ginkgo tree?",
+                    opts: [
+                        "Xylem.",
+                        "Phloem.",
+                        "Epidermis."
+                    ],
+                    correct: 0,
+                    why: "The right answer is xylem. It carries water and mineral ions upwards. Phloem has a different job, which is carrying sugar."
+                },
+                {
+                    plant: "Ginkgo Biloba",
+                    cat: "Transport in Plants",
+                    q: "What pulls water up the trunk of a Ginkgo tree?",
+                    opts: [
+                        "Water evaporating from the leaves.",
+                        "The roots pumping like a heart.",
+                        "Sugar falling down through the bark."
+                    ],
+                    correct: 0,
+                    why: "The right answer is water evaporating from the leaves. As it leaves, it pulls more water up the xylem. This is called the transpiration pull."
                 }
             ];
             break;
@@ -571,6 +851,162 @@ function scr_start_season_exam(_season) {
                     ],
                     correct: 0,
                     why: "The right answer is alpha-terthienyl, released by the roots. It kills root-knot nematodes, tiny worms that attack vegetable roots. That is why gardeners plant marigolds beside their crops."
+                },
+                {
+                    plant: "Ghost Plant",
+                    cat: "Photosynthesis",
+                    q: "Why is the Ghost Plant white instead of green?",
+                    opts: [
+                        "It has no chlorophyll.",
+                        "It stores too much water.",
+                        "It is covered in white pollen."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that it has no chlorophyll. Chlorophyll is the green pigment that captures light for photosynthesis."
+                },
+                {
+                    plant: "Ghost Plant",
+                    cat: "Nutrition",
+                    q: "Where does the Ghost Plant's food first come from?",
+                    opts: [
+                        "From trees, passed on by fungi.",
+                        "From sunlight on its own leaves.",
+                        "From insects trapped in its flowers."
+                    ],
+                    correct: 0,
+                    why: "The right answer is from trees. The trees make sugar by photosynthesis, a fungus on their roots takes some, and the Ghost Plant takes it from the fungus."
+                },
+                {
+                    plant: "Ghost Plant",
+                    cat: "Photosynthesis",
+                    q: "What do green plants need for photosynthesis?",
+                    opts: [
+                        "Carbon dioxide, water and light.",
+                        "Oxygen, sugar and darkness.",
+                        "Nitrogen, salt and heat."
+                    ],
+                    correct: 0,
+                    why: "The right answer is carbon dioxide, water and light. Green plants use them to make glucose, and they release oxygen."
+                },
+                {
+                    plant: "Lavender",
+                    cat: "Adaptation",
+                    q: "How do narrow leaves with a thick waxy cuticle help Lavender?",
+                    opts: [
+                        "They reduce water loss in dry places.",
+                        "They help the plant float on water.",
+                        "They take in salt from sea air."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that they reduce water loss. A small leaf surface and a waterproof layer of wax help Lavender survive dry summers."
+                },
+                {
+                    plant: "Lavender",
+                    cat: "Transpiration",
+                    q: "What is transpiration?",
+                    opts: [
+                        "The loss of water vapour from a plant's leaves.",
+                        "The movement of sugar down to the roots.",
+                        "The release of pollen into the air."
+                    ],
+                    correct: 0,
+                    why: "The right answer is the loss of water vapour from leaves. Most of it escapes through tiny pores called stomata."
+                },
+                {
+                    plant: "Lavender",
+                    cat: "Transpiration",
+                    q: "Which weather makes Lavender lose water fastest?",
+                    opts: [
+                        "Hot, dry and windy.",
+                        "Cool, damp and still.",
+                        "Dark, cold and rainy."
+                    ],
+                    correct: 0,
+                    why: "The right answer is hot, dry and windy. Heat speeds up evaporation, and dry moving air carries the water vapour away from the leaf."
+                },
+                {
+                    plant: "Marigold",
+                    cat: "Life Cycles",
+                    q: "French Marigold is an annual plant. What does annual mean?",
+                    opts: [
+                        "It completes its life cycle in one year.",
+                        "It lives for many years and never dies back.",
+                        "It flowers only once every ten years."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that it completes its life cycle in one year. It grows, flowers, makes seeds and dies. Plants that live for many years are perennials."
+                },
+                {
+                    plant: "Marigold",
+                    cat: "Transport in Plants",
+                    q: "How does water enter the root hairs of a Marigold?",
+                    opts: [
+                        "By osmosis.",
+                        "By active transport.",
+                        "By evaporation."
+                    ],
+                    correct: 0,
+                    why: "The right answer is osmosis. Water moves through the cell membrane to where the solution is more concentrated. Active transport is used for mineral ions."
+                },
+                {
+                    plant: "Marigold",
+                    cat: "Plant Structure",
+                    q: "Why do root hairs help a Marigold take in water?",
+                    opts: [
+                        "They give the root a larger surface area.",
+                        "They make food from sunlight.",
+                        "They stop water escaping from the leaves."
+                    ],
+                    correct: 0,
+                    why: "The right answer is a larger surface area. Thousands of tiny hairs touch more soil, so more water and minerals can enter."
+                },
+                {
+                    plant: "Sunflower",
+                    cat: "Plant Hormones",
+                    q: "Which hormone makes a young Sunflower stem bend towards light?",
+                    opts: [
+                        "Auxin.",
+                        "Insulin.",
+                        "Adrenaline."
+                    ],
+                    correct: 0,
+                    why: "The right answer is auxin. It controls how plant cells grow longer. Insulin and adrenaline are hormones found in animals."
+                },
+                {
+                    plant: "Sunflower",
+                    cat: "Plant Hormones",
+                    q: "A stem bends towards the light. Where do its cells grow longer?",
+                    opts: [
+                        "On the shaded side.",
+                        "On the side facing the light.",
+                        "On both sides equally."
+                    ],
+                    correct: 0,
+                    why: "The right answer is the shaded side. Auxin builds up there and makes those cells grow longer, so the stem bends towards the light."
+                },
+                {
+                    plant: "Sunflower",
+                    cat: "Transport in Plants",
+                    q: "Which tissue carries sugar from Sunflower leaves to the growing seeds?",
+                    opts: [
+                        "Phloem.",
+                        "Xylem.",
+                        "Cuticle."
+                    ],
+                    correct: 0,
+                    why: "The right answer is phloem. It moves dissolved sugar from the leaves to the parts that need it. This is called translocation."
+                },
+                {
+                    plant: "Sunflower",
+                    cat: "Plant Responses",
+                    q: "Which way do fully grown Sunflower heads usually face?",
+                    opts: [
+                        "East.",
+                        "West.",
+                        "Straight down."
+                    ],
+                    correct: 0,
+                    why: "The right answer is east. Only young sunflowers follow the sun. A head facing east warms up early in the morning, and that attracts more pollinators."
                 }
             ];
             break;
@@ -612,6 +1048,150 @@ function scr_start_season_exam(_season) {
                     ],
                     correct: 0,
                     why: "The right answer is nectar and pollen for Monarch butterflies. Goldenrod blooms late, when most other flowers have faded. It gives the Monarchs fuel for their long journey south."
+                },
+                {
+                    plant: "Fly Agaric",
+                    cat: "Classification",
+                    q: "Why is Fly Agaric not a plant?",
+                    opts: [
+                        "It is a fungus with cell walls of chitin.",
+                        "It is an animal that stays in one place.",
+                        "It is a bacterium that grows very large."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that it is a fungus. Fungal cell walls contain chitin, while plant cell walls contain cellulose. Fungi also have no chlorophyll."
+                },
+                {
+                    plant: "Fly Agaric",
+                    cat: "Ecology",
+                    q: "Fly Agaric lives with birch roots and both partners benefit. What is this called?",
+                    opts: [
+                        "Mutualism.",
+                        "Parasitism.",
+                        "Competition."
+                    ],
+                    correct: 0,
+                    why: "The right answer is mutualism. The fungus brings water and minerals to the tree, and the tree gives sugar to the fungus."
+                },
+                {
+                    plant: "Fly Agaric",
+                    cat: "Reproduction",
+                    q: "What does a Fly Agaric mushroom release to reproduce?",
+                    opts: [
+                        "Spores.",
+                        "Seeds.",
+                        "Pollen."
+                    ],
+                    correct: 0,
+                    why: "The right answer is spores. They fall from the gills under the cap and drift away. Seeds and pollen are made only by plants."
+                },
+                {
+                    plant: "Ghost Orchid",
+                    cat: "Ecology",
+                    q: "Ghost Orchid is an epiphyte. What does that mean?",
+                    opts: [
+                        "It grows on a tree without taking food from it.",
+                        "It pushes roots into a tree to steal its sap.",
+                        "It lives under water and never flowers."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that it grows on a tree without taking food from it. The tree is only a place to live, high up and closer to the light."
+                },
+                {
+                    plant: "Ghost Orchid",
+                    cat: "Photosynthesis",
+                    q: "The Ghost Orchid has no leaves. Where does it photosynthesise?",
+                    opts: [
+                        "In its green roots.",
+                        "In its white petals.",
+                        "In its tiny seeds."
+                    ],
+                    correct: 0,
+                    why: "The right answer is in its green roots. They contain chlorophyll, so they do the job that leaves do in other plants."
+                },
+                {
+                    plant: "Ghost Orchid",
+                    cat: "Plant Groups",
+                    q: "Ghost Orchid is a monocot. In what number do monocot flower parts usually come?",
+                    opts: [
+                        "In threes.",
+                        "In fours.",
+                        "In fives."
+                    ],
+                    correct: 0,
+                    why: "The right answer is threes. Monocots, such as orchids and lilies, usually have flower parts in threes. Dicots usually have fours or fives."
+                },
+                {
+                    plant: "Witch Hazel",
+                    cat: "Seed Dispersal",
+                    q: "How does Witch Hazel spread its seeds?",
+                    opts: [
+                        "Its capsules dry out and shoot them away.",
+                        "Birds swallow its sweet red berries.",
+                        "Its seeds float on tiny parachutes."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that its capsules shoot them away. As the woody capsule dries, it squeezes the seeds until they fly out."
+                },
+                {
+                    plant: "Witch Hazel",
+                    cat: "Seed Dispersal",
+                    q: "Why is it useful for seeds to land far from the parent plant?",
+                    opts: [
+                        "They compete less for light, water and minerals.",
+                        "They no longer need any water to grow.",
+                        "They turn into a different kind of plant."
+                    ],
+                    correct: 0,
+                    why: "The right answer is less competition. Seedlings close to the parent would have to share light, water and minerals with it."
+                },
+                {
+                    plant: "Witch Hazel",
+                    cat: "Plant Groups",
+                    q: "Witch Hazel is deciduous. What does that mean?",
+                    opts: [
+                        "It drops its leaves for part of the year.",
+                        "It keeps green leaves all year.",
+                        "It lives for only one year."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that it drops its leaves for part of the year. This saves water in winter. A plant that keeps its leaves is evergreen."
+                },
+                {
+                    plant: "Goldenrod",
+                    cat: "Pollination",
+                    q: "Goldenrod pollen is heavy and sticky. How is it carried?",
+                    opts: [
+                        "By insects.",
+                        "By the wind.",
+                        "By flowing water."
+                    ],
+                    correct: 0,
+                    why: "The right answer is by insects. Sticky pollen clings to their bodies. Pollen carried by the wind must be light and dry."
+                },
+                {
+                    plant: "Goldenrod",
+                    cat: "Pollination",
+                    q: "Goldenrod is often blamed for hay fever. Which plant is the usual cause?",
+                    opts: [
+                        "Ragweed, which has light pollen.",
+                        "Sunflower, which has large seeds.",
+                        "Lavender, which has scented oil."
+                    ],
+                    correct: 0,
+                    why: "The right answer is ragweed. It flowers at the same time as Goldenrod, but its light pollen travels on the wind and into our noses."
+                },
+                {
+                    plant: "Goldenrod",
+                    cat: "Ecology",
+                    q: "In a food chain, what is Goldenrod?",
+                    opts: [
+                        "A producer.",
+                        "A primary consumer.",
+                        "A decomposer."
+                    ],
+                    correct: 0,
+                    why: "The right answer is a producer. Green plants make their own food by photosynthesis, so they are the start of the food chain."
                 }
             ];
             break;
@@ -653,11 +1233,162 @@ function scr_start_season_exam(_season) {
                     ],
                     correct: 0,
                     why: "The right answer is hyperforin and hypericin. They slow the reuptake of serotonin and dopamine, so these mood messengers stay active for longer. It can clash with other medicines, so always ask a doctor first."
+                },
+                {
+                    plant: "Holly Bush",
+                    cat: "Sexual Reproduction",
+                    q: "Why do only some Holly trees have berries?",
+                    opts: [
+                        "Male and female flowers grow on separate trees.",
+                        "Some trees drop their berries in summer.",
+                        "Only the tallest trees can make fruit."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that male and female flowers grow on separate trees. Only female trees make berries, and they need pollen from a male tree nearby."
+                },
+                {
+                    plant: "Holly Bush",
+                    cat: "Sexual Reproduction",
+                    q: "After fertilisation, which part of a Holly flower becomes the berry?",
+                    opts: [
+                        "The ovary.",
+                        "The anther.",
+                        "The petal."
+                    ],
+                    correct: 0,
+                    why: "The right answer is the ovary. The ovary becomes the fruit, and the ovules inside it become the seeds."
+                },
+                {
+                    plant: "Holly Bush",
+                    cat: "Seed Dispersal",
+                    q: "How do bright red berries help a Holly tree?",
+                    opts: [
+                        "Birds eat them and spread the seeds.",
+                        "They make food by photosynthesis.",
+                        "They warn birds to stay away."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that birds eat them and spread the seeds. The seeds pass through the bird and land far from the parent tree."
+                },
+                {
+                    plant: "St. John's Wort",
+                    cat: "Plant Structure",
+                    q: "What are the clear dots on St. John's Wort leaves?",
+                    opts: [
+                        "Glands that hold oil.",
+                        "Holes eaten by insects.",
+                        "Drops of frozen water."
+                    ],
+                    correct: 0,
+                    why: "The right answer is glands that hold oil. They let light through, so they look like tiny holes when you hold up a leaf."
+                },
+                {
+                    plant: "St. John's Wort",
+                    cat: "Enzymes",
+                    q: "Why can St. John's Wort stop other medicines from working well?",
+                    opts: [
+                        "It makes the liver break them down faster.",
+                        "It turns the medicines into sugar.",
+                        "It stops the lungs taking in oxygen."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that the liver breaks them down faster. The herb increases certain liver enzymes, so a medicine leaves the body too soon."
+                },
+                {
+                    plant: "St. John's Wort",
+                    cat: "Enzymes",
+                    q: "What do enzymes do in living things?",
+                    opts: [
+                        "They speed up chemical reactions.",
+                        "They carry oxygen in the blood.",
+                        "They store water in the leaves."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that they speed up chemical reactions. Enzymes are biological catalysts, and they are not used up."
+                },
+                {
+                    plant: "Chaga Fungus",
+                    cat: "Ecology",
+                    q: "Chaga feeds on a living birch tree and harms it. What is Chaga?",
+                    opts: [
+                        "A parasite.",
+                        "A producer.",
+                        "A pollinator."
+                    ],
+                    correct: 0,
+                    why: "The right answer is a parasite. A parasite takes food from a living host and harms it. Here the birch tree is the host."
+                },
+                {
+                    plant: "Chaga Fungus",
+                    cat: "Nutrition",
+                    q: "How does a fungus such as Chaga feed?",
+                    opts: [
+                        "It releases enzymes and absorbs digested food.",
+                        "It makes its own sugar from sunlight.",
+                        "It swallows small insects whole."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that it releases enzymes and absorbs the digested food. Digestion happens outside its body, in the wood."
+                },
+                {
+                    plant: "Chaga Fungus",
+                    cat: "Pigments",
+                    q: "Which pigment gives Chaga its black colour?",
+                    opts: [
+                        "Melanin.",
+                        "Chlorophyll.",
+                        "Haemoglobin."
+                    ],
+                    correct: 0,
+                    why: "The right answer is melanin. It is a dark pigment that is also found in human skin and hair. Chlorophyll is green, and haemoglobin is red."
+                },
+                {
+                    plant: "Snowdrops",
+                    cat: "Plant Structure",
+                    q: "Where does a Snowdrop get the energy to grow so early in the year?",
+                    opts: [
+                        "From food stored in its bulb.",
+                        "From the snow around it.",
+                        "From the roots of nearby trees."
+                    ],
+                    correct: 0,
+                    why: "The right answer is from food stored in its bulb. The plant filled the bulb last spring, so it can grow before there is much sunlight."
+                },
+                {
+                    plant: "Snowdrops",
+                    cat: "Plant Groups",
+                    q: "Snowdrops are monocots. What pattern do their leaf veins make?",
+                    opts: [
+                        "Parallel lines.",
+                        "A branching net.",
+                        "A spiral."
+                    ],
+                    correct: 0,
+                    why: "The right answer is parallel lines. Monocot leaves usually have veins running side by side. Dicot leaves usually have a branching net."
+                },
+                {
+                    plant: "Snowdrops",
+                    cat: "Enzymes",
+                    q: "What happens to most plant enzymes when it gets colder?",
+                    opts: [
+                        "They work more slowly.",
+                        "They work much faster.",
+                        "They turn into starch."
+                    ],
+                    correct: 0,
+                    why: "The right answer is that they work more slowly. Molecules move less in the cold, so enzymes and their substrates meet less often."
                 }
             ];
             break;
     }
-    
+    return _q_bank;
+}
+
+// The real season exam: a right answer moves the story on
+function scr_start_season_exam(_season) {
+    global.exam_practice = false;
+    var _q_bank = scr_exam_questions(_season);
+
     // Pick a question based on current season rotation
     // CHANGE: pick a question that differs from the last one asked (when possible)
     var _q_idx = irandom(array_length(_q_bank) - 1);
@@ -669,6 +1400,18 @@ function scr_start_season_exam(_season) {
         }
     }
     global.exam_last_q = _q_idx;
+
+    scr_exam_ask(_season, _q_idx);
+}
+
+// Shows question number _q_idx of a season (shared by the exam and the non-stop questions)
+function scr_exam_ask(_season, _q_idx) {
+    global.exam_active = true;
+    global.exam_input_delay = 10; // FIX: short delay before answers are accepted
+    global.exam_selected_idx = 0;
+    global.exam_state = "question";   // "question" -> "praise" (right) or "explain" (wrong)
+    global.exam_reply_text = "";
+    var _q_bank = scr_exam_questions(_season);
     var _chosen = _q_bank[_q_idx];
 
     // CHANGE: shuffle the three answers so the correct one is not always option 1
@@ -704,7 +1447,7 @@ function scr_start_season_exam(_season) {
 // (question, praise or explanation). Also used by [R] Hear Again.
 function scr_exam_speak() {
     switch (global.exam_state) {
-        case "praise":  scr_voice_play(global.exam_voice_season + "_ok"); break;
+        case "praise":  scr_voice_play(global.exam_practice ? ("prof_praise_" + string(global.practice_praise)) : (global.exam_voice_season + "_ok")); break;
         case "explain": scr_voice_play(global.exam_voice_season + "_a" + global.exam_voice_num); break;
         default:        scr_voice_play(global.exam_voice_season + "_q" + global.exam_voice_num); break;
     }
@@ -723,12 +1466,27 @@ function scr_submit_exam_answer(_chosen_idx) {
         ];
         global.exam_state = "praise";
         global.exam_reply_text = _praise[clamp(global.current_season - 1, 0, 3)];
+        if (global.exam_practice) {
+            // The words match the recordings prof_praise_1..6.ogg
+            var _cheers = [
+                "Correct! Your memory is as fresh as spring rain!",
+                "Yes, exactly right! The old botanists would be delighted!",
+                "Well done! You really know your plants!",
+                "That is it! Nothing in this valley escapes you!",
+                "Brilliant! Right again! Shall we try another?",
+                "Perfect! You have earned the name Master Botanist!"
+            ];
+            global.practice_praise = (global.practice_praise + irandom_range(1, 5) - 1) mod 6 + 1;   // never the same twice in a row
+            global.exam_reply_text = _cheers[global.practice_praise - 1];
+            global.practice_right += 1;
+        }
         scr_sfx("snd_exam_correct", 0.8);
     } else {
         global.exam_state = "explain";
         global.exam_reply_text = global.exam_why;
         scr_sfx("snd_exam_wrong", 0.8);
     }
+    if (global.exam_practice) global.practice_total += 1;
     global.exam_input_delay = 10;
     scr_exam_speak();
 }
@@ -737,18 +1495,82 @@ function scr_submit_exam_answer(_chosen_idx) {
 // (with shuffled answers), so the player cannot simply try 1, 2, 3
 function scr_exam_continue() {
     scr_voice_stop();
-    if (global.exam_state == "praise") trigger_season_advance();
+    if (global.exam_practice) scr_practice_next();
+    else if (global.exam_state == "praise") trigger_season_advance();
     else scr_start_season_exam(global.current_season);
 }
 
 // [Esc]: step away. After a right answer the pass still counts.
 function scr_exam_leave() {
-    if (global.exam_state == "praise") {
+    if (global.exam_practice) {
+        scr_voice_stop();
+        global.exam_active = false;
+        global.exam_practice = false;
+        if (global.practice_total > 0) {
+            global.last_discovered_plant = "Prof. Gale Luminous: 'You answered " + string(global.practice_right) + " of " + string(global.practice_total) + " questions right. Come back anytime!'";
+            global.toast_timer = 240;
+        }
+    } else if (global.exam_state == "praise") {
         scr_exam_continue();
     } else {
         scr_voice_stop();
         global.exam_active = false;
     }
+}
+
+// =============================================================
+// NEW: KEEP EXPLORING - the professor's menu after the ending
+// (drawn and controlled in obj_hud Draw GUI, opened by obj_person)
+// =============================================================
+function scr_prof_menu_open() {
+    global.prof_menu = 1;
+    global.prof_menu_t = 0;
+    global.prof_menu_idx = clamp(global.current_season - 1, 0, 3);
+    scr_sfx("snd_ui_select", 0.6);
+    scr_voice_play("prof_menu");
+}
+
+// Non-stop questions from all four seasons, until the player presses [Esc]
+function scr_practice_start() {
+    global.practice_right  = 0;
+    global.practice_total  = 0;
+    global.practice_praise = irandom_range(1, 6);
+    global.practice_deck   = [];
+    scr_practice_next();
+}
+
+// Every question is asked once, in random order, before any comes back
+function scr_practice_next() {
+    if (array_length(global.practice_deck) == 0) {
+        for (var s = 1; s <= 4; s++) {
+            var _count = array_length(scr_exam_questions(s));
+            for (var q = 0; q < _count; q++) array_push(global.practice_deck, [s, q]);
+        }
+        for (var i = array_length(global.practice_deck) - 1; i > 0; i--) {
+            var j = irandom(i);
+            var _tmp = global.practice_deck[i];
+            global.practice_deck[i] = global.practice_deck[j];
+            global.practice_deck[j] = _tmp;
+        }
+        // the new round must not start with the question that was just answered
+        var _last = array_length(global.practice_deck) - 1;
+        if (global.practice_total > 0 && global.practice_deck[_last][0] == global.practice_last[0] && global.practice_deck[_last][1] == global.practice_last[1]) {
+            var _swap = global.practice_deck[0];
+            global.practice_deck[0] = global.practice_deck[_last];
+            global.practice_deck[_last] = _swap;
+        }
+    }
+    global.practice_last = array_pop(global.practice_deck);
+    global.exam_practice = true;
+    scr_exam_ask(global.practice_last[0], global.practice_last[1]);
+}
+
+// Change the outdoor map to another season (only after the game is finished)
+function scr_travel_to_season(_season) {
+    global.current_season = clamp(_season, 1, 4);
+    scr_update_season_environment(true);
+    scr_sfx("snd_season_up", 0.9);
+    scr_save_game();
 }
 
 // FIX: _announce = true only when the season really changes, so the banner
@@ -1348,9 +2170,12 @@ function scr_audio_init() {
     for (var s = 0; s < 4; s++) {
         for (var p = 1; p <= 4; p++) array_push(_names, "vo_" + _seasons[s] + "_0" + string(p));
         // NEW: professor's exam voice (q = question, a = explanation, ok = praise)
-        for (var q = 1; q <= 3; q++) array_push(_names, "prof_" + _seasons[s] + "_q" + string(q), "prof_" + _seasons[s] + "_a" + string(q));
+        var _q_count = array_length(scr_exam_questions(s + 1));
+        for (var q = 1; q <= _q_count; q++) array_push(_names, "prof_" + _seasons[s] + "_q" + string(q), "prof_" + _seasons[s] + "_a" + string(q));
         array_push(_names, "prof_" + _seasons[s] + "_ok");
     }
+    array_push(_names, "prof_menu");
+    for (var c = 1; c <= 6; c++) array_push(_names, "prof_praise_" + string(c));
     for (var i = 0; i < array_length(_names); i++) {
         var _f = _names[i] + ".ogg";
         if (file_exists(_f)) global.snd[$ _names[i]] = audio_create_stream(_f);
