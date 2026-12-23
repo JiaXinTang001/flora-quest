@@ -16,7 +16,7 @@ Long ago, the Valley of Verdana bloomed with plants that fed, healed and protect
 4. Pass to move on to the next season, with new plants, weather and music.
 5. Pass the Winter exam to see the ending and receive your certificate.
 
-The game saves automatically when you pick up the journal, record a new species or pass an exam.
+The game saves automatically when you pick up the journal, record a new species or pass an exam, and it saves your location as you walk. Continue returns you to the same place.
 
 ## Controls
 

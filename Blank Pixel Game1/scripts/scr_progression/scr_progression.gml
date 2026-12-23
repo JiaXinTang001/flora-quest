@@ -2064,8 +2064,18 @@ function scr_save_game() {
     }
     var _has_journal = instance_exists(Obj_player) ? Obj_player.has_journal
                      : (variable_global_exists("save_has_journal") && global.save_has_journal);
+    // NEW: remember where the player is, so Continue returns to the same place
+    if (!variable_global_exists("save_room")) { global.save_room = ""; global.save_x = 0; global.save_y = 0; }
+    if (instance_exists(Obj_player) && room != rm_intro_cutscene) {
+        global.save_room = room_get_name(room);
+        global.save_x = Obj_player.x;
+        global.save_y = Obj_player.y;
+    }
     var _data = {
         version: 1,
+        player_room: global.save_room,
+        player_x: global.save_x,
+        player_y: global.save_y,
         player_level: global.player_level,
         player_exp: global.player_exp,
         exp_needed: global.exp_needed,
@@ -2109,6 +2119,10 @@ function scr_load_game() {
     global.plants_collected_count = _d.plants_collected_count;
     global.season_exam_ready      = _d.season_exam_ready;
     global.save_has_journal       = _d.has_journal;
+    // NEW: last location (saves made before this feature have none and start in the cabin)
+    global.save_room              = variable_struct_exists(_d, "player_room") ? _d.player_room : "";
+    global.save_x                 = variable_struct_exists(_d, "player_x") ? _d.player_x : 0;
+    global.save_y                 = variable_struct_exists(_d, "player_y") ? _d.player_y : 0;
     global.game_complete          = variable_struct_exists(_d, "game_complete") ? _d.game_complete : false;
     if (global.current_season > 4) { global.current_season = 4; global.game_complete = true; }
     if (global.game_complete) global.exp_needed = 999999;
@@ -2125,6 +2139,28 @@ function scr_load_game() {
     global.loaded_from_save = true;
     show_debug_message("Game loaded.");
     return true;
+}
+
+// NEW: after scr_load_game() - puts the player back where the game was saved
+function scr_continue_at_saved_place() {
+    var _rm = starting_point;
+    if (global.save_room == "start_LV1") _rm = start_LV1;
+    if (global.save_room == "") {   // old save: the cabin's own start position
+        room_goto(starting_point);
+        exit;
+    }
+    // The player and the HUD normally come from the cabin, so create them here.
+    // Both are persistent and move to the saved room.
+    if (!instance_exists(Obj_player)) {
+        instance_create_depth(global.save_x, global.save_y, 0, Obj_player);
+        // FIX: same size as the player placed in the cabin (starting_point) in the room editor
+        Obj_player.image_xscale = 2.4833336;
+        Obj_player.image_yscale = 2.2782607;
+    }
+    if (!instance_exists(obj_hud)) instance_create_depth(0, 0, 0, obj_hud);
+    Obj_player.x = global.save_x;
+    Obj_player.y = global.save_y;
+    room_goto(_rm);
 }
 
 function scr_delete_save() {
@@ -2187,6 +2223,9 @@ function scr_new_game() {
     global.exp_needed             = 200;
     global.season_exam_ready      = false;
     global.save_has_journal       = false;
+    global.save_room              = "";   // a new game starts in the cabin
+    global.save_x                 = 0;
+    global.save_y                 = 0;
     global.loaded_from_save       = false;
     global.game_complete          = false;
     global.ending_timer           = 0;

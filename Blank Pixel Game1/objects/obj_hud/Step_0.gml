@@ -70,6 +70,24 @@ if (_done && (!_ending_soon || global.music_name == "mus_ending")) scr_music("mu
 else scr_music(_tracks[_s - 1]);
 scr_music_update();
 
+// NEW: autosave the location every 5 seconds while walking around, so closing the
+// window also keeps the place (only once the journal, and so a save, exists)
+if (!variable_instance_exists(id, "place_t")) place_t = 0;
+place_t += 1;
+// skip the frame of a door: the player has moved, but the old room is still active
+if (instance_exists(Obj_player)) {
+    if (!variable_instance_exists(id, "place_x") || point_distance(Obj_player.x, Obj_player.y, place_x, place_y) > 40) place_t = 0;
+    place_x = Obj_player.x;
+    place_y = Obj_player.y;
+}
+if (place_t >= 300) {
+    place_t = 0;
+    if (instance_exists(Obj_player) && Obj_player.has_journal && scr_has_save()) {
+        if (!variable_global_exists("save_room") || global.save_room != room_get_name(room)
+            || point_distance(Obj_player.x, Obj_player.y, global.save_x, global.save_y) > 8) scr_save_game();
+    }
+}
+
 // Ending: after the Winter exam fanfare, play the ending video + certificate
 if (variable_global_exists("ending_timer") && global.ending_timer > 0) {
     global.ending_timer -= 1;

@@ -71,7 +71,7 @@ switch (state) {
                 case "Continue":
                     if (has_save && scr_load_game()) {
                         display_set_gui_size(1280, 720);
-                        room_goto(starting_point);
+                        scr_continue_at_saved_place();   // CHANGE: was always the cabin
                     }
                     break;
                 case "Piano & Violin":   // NEW
