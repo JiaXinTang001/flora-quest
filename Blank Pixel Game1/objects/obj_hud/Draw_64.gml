@@ -526,7 +526,7 @@ if (_is_journal) {
             season_name: "Spring",
             season_num: 1,
             general_use: "Edible fresh in salads and brewed into delicate floral teas.",
-            hidden_use: "Ancient Roman field poultice ('Bruisewort') rich in anti-inflammatory saponins for healing cuts.",
+            hidden_use: "Traditional European poultice ('Bruisewort') for bruises and wounds; its extracts calm inflammation in lab tests.",
             fact: "Composite flower structure. Ray florets open at dawn and close at dusk.",
             exp: 50
         };

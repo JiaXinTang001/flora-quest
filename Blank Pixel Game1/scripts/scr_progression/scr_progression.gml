@@ -29,7 +29,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Spring",
                 season_num: 1,
                 general_use: "Edible fresh in salads and brewed into delicate floral teas.",
-                hidden_use: "Ancient Roman field poultice ('Bruisewort') rich in anti-inflammatory saponins for healing cuts.",
+                hidden_use: "Traditional European poultice ('Bruisewort') for bruises and wounds; its extracts calm inflammation in lab tests.",
                 fact: "Composite flower structure. Ray florets open at dawn and close at dusk.",
                 exp: 50
             };
@@ -65,7 +65,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Spring",
                 season_num: 1,
                 general_use: "Cultivated ornamental shade tree renowned for deep urban pollution tolerance.",
-                hidden_use: "Extracts contain ginkgolides and bilobalide that enhance cerebral microcirculation and memory.",
+                hidden_use: "Leaves contain ginkgolides and bilobalide. Sold to support memory, but a large trial found it did not prevent dementia.",
                 fact: "Living fossil gymnosperm unfurling fan leaves unchanged for 200 million years.",
                 exp: 50
             };
@@ -91,7 +91,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Summer",
                 season_num: 2,
                 general_use: "Aromatic flavoring for teas, honeys, and soothing sleep aromatherapy.",
-                hidden_use: "Contains linalool and linalyl acetate which directly modulate GABA-A receptors; natural antiseptic.",
+                hidden_use: "Its oil is mostly linalool and linalyl acetate. Studies suggest it may ease anxiety; how it works is still being researched.",
                 fact: "Fragrant Mediterranean evergreen shrub rich in essential oils and pollinator attraction.",
                 exp: 60
             };
@@ -103,7 +103,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Summer",
                 season_num: 2,
                 general_use: "Companion plant in organic agriculture; petals fed to poultry to enhance natural yolk color.",
-                hidden_use: "Roots exude alpha-terthienyl, an organic nematicide that kills subterranean root-knot nematodes.",
+                hidden_use: "Roots release alpha-terthienyl, which can kill root-knot nematodes. Works best when grown in the soil before vegetables.",
                 fact: "Vibrant composite blooms, grown beside crops because the plant makes natural pest-fighting thiophenes.",
                 exp: 60
             };
@@ -115,7 +115,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Summer",
                 season_num: 2,
                 general_use: "Edible nutrient-dense seeds and culinary vegetable oil production.",
-                hidden_use: "Champion phytoremediator used after environmental disasters to extract lead, arsenic, and uranium.",
+                hidden_use: "Used in phytoremediation: floating sunflowers took radioactive metals from ponds near Chernobyl. Far less useful in soil.",
                 fact: "Displays heliotropism in youth, actively tracking the arc of the summer sun across the sky.",
                 exp: 70
             };
@@ -129,7 +129,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Autumn",
                 season_num: 3,
                 general_use: "Iconic forest toadstool forming beneficial mycorrhizal networks with birch and pine.",
-                hidden_use: "Contains muscimol; historically steeped in saucers of milk as an organic household fly insecticide.",
+                hidden_use: "Contains muscimol. Historically mixed with milk to kill flies, though a test in 1784 could not make it work.",
                 fact: "Iconic crimson-capped fungus with white veil remnants, steeped in Siberian shamanic folklore.",
                 exp: 75
             };
@@ -153,7 +153,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Autumn",
                 season_num: 3,
                 general_use: "Fragrant autumn-blooming garden shrub bearing spider-like golden ribbons.",
-                hidden_use: "Bark distilled into a medicinal astringent rich in hamamelitannins that rapidly constrict blood vessels.",
+                hidden_use: "Bark is rich in astringent tannins that tighten the skin; a traditional remedy for minor skin irritation.",
                 fact: "Blooms in late autumn as leaves drop, ejecting ripe seed capsules up to 30 feet away.",
                 exp: 75
             };
@@ -164,7 +164,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 latin: "Solidago",
                 season_name: "Autumn",
                 season_num: 3,
-                general_use: "Vital high-protein nectar and pollen lifeline for migrating Monarch butterflies.",
+                general_use: "Vital late nectar source for migrating Monarch butterflies; its pollen feeds autumn bees.",
                 hidden_use: "Historically brewed as a diuretic tea to dissolve kidney stones and relieve urinary tract inflammation.",
                 fact: "Often mistakenly blamed for seasonal allergies; its heavy pollen is carried solely by insects.",
                 exp: 75
@@ -191,7 +191,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Winter",
                 season_num: 4,
                 general_use: "Herbal tea plant; flowers infused in olive oil to create a vibrant ruby-red topical wound salve.",
-                hidden_use: "Leaf dots contain hypericin and hyperforin, potent natural reuptake inhibitors for depression.",
+                hidden_use: "Contains hypericin and hyperforin, studied for mild depression with mixed results. It clashes with many medicines.",
                 fact: "Translucent dots on the leaves are tiny oil glands that look like holes when held up to the light.",
                 exp: 90
             };
@@ -203,7 +203,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Winter",
                 season_num: 4,
                 general_use: "Charcoal-like birch parasitic conk brewed into an earthy vanilla-scented herbal tonic.",
-                hidden_use: "Contains massive concentrations of betulinic acid and antioxidant SOD from birch tree sap.",
+                hidden_use: "Contains antioxidants and betulinic acid gathered from birch. Its health benefits in people are not proven.",
                 fact: "Sterile mycelial conk surviving arctic temperatures by drawing and concentrating birch host sap.",
                 exp: 90
             };
@@ -215,7 +215,7 @@ function scr_get_plant_catalog_entry(_plant_id) {
                 season_name: "Winter",
                 season_num: 4,
                 general_use: "First late-winter bloom, piercing through frozen ground to signal the coming thaw.",
-                hidden_use: "Source of the pharmaceutical alkaloid galantamine, prescribed globally to treat Alzheimer's disease.",
+                hidden_use: "Source of galantamine, a medicine that can ease the symptoms of Alzheimer's disease. It is not a cure.",
                 fact: "Produces specialized antifreeze proteins in sap, preventing ice crystals from rupturing cell walls.",
                 exp: 90
             };
@@ -621,27 +621,27 @@ function scr_exam_questions(_season) {
             _q_bank = [
                 {
                     plant: "Common Daisy (Bellis perennis)",
-                    cat: "Hidden Medicinal Usage",
-                    q: "According to ancient Roman field accounts, what was the hidden healing usage of the Common Daisy?",
+                    cat: "Traditional Use",
+                    q: "What was the Common Daisy traditionally used for in European folk medicine?",
                     opts: [
-                        "Healing wound poultice ('Bruisewort') due to anti-inflammatory saponins.",
-                        "Burned to produce a dense insecticidal smudge against midges.",
-                        "Crushed into an astringent leather-tanning resin."
+                        "A poultice for bruises and wounds, so it was called 'Bruisewort'.",
+                        "A smoke that was burned to keep midges away from cattle.",
+                        "A resin that was used for tanning leather."
                     ],
                     correct: 0,
-                    why: "The right answer is a healing poultice for wounds. Daisies contain saponins, which calm inflammation. Crushed leaves were laid on cuts and bruises, and that is how the daisy earned the name Bruisewort."
+                    why: "The right answer is a poultice for bruises and wounds. That is how it earned the name Bruisewort. Extracts have calmed inflammation in laboratory tests, but this has not been proven in people."
                 },
                 {
                     plant: "Ginkgo Biloba",
-                    cat: "Hidden Biochemical Property",
-                    q: "What prized neuro-protective property makes Ginkgo Biloba leaves famous in modern herbal medicine?",
+                    cat: "Plant Chemistry",
+                    q: "Which natural compounds are found in Ginkgo leaves?",
                     opts: [
-                        "Contains ginkgolides that enhance cerebral microcirculation and memory.",
-                        "Rapidly triggers deep slumber through sedative endorphin release.",
-                        "Paralyzes peripheral nerves to numb dental toothaches."
+                        "Ginkgolides and bilobalide.",
+                        "Caffeine and nicotine.",
+                        "Quinine and menthol."
                     ],
                     correct: 0,
-                    why: "The right answer is ginkgolides, which support circulation and memory. They help blood flow through the tiniest vessels of the brain. That is why herbalists connect ginkgo leaves with a clear memory."
+                    why: "The right answer is ginkgolides and bilobalide. Ginkgo extract is sold to support memory, but a large study found that it did not prevent dementia."
                 },
                 {
                     plant: "Primrose (Primula vulgaris)",
@@ -818,39 +818,39 @@ function scr_exam_questions(_season) {
             _q_bank = [
                 {
                     plant: "Sunflower (Helianthus annuus)",
-                    cat: "Hidden Ecological Superpower",
-                    q: "What remarkable environmental cleanup ability makes Sunflowers invaluable after disasters?",
+                    cat: "Ecology",
+                    q: "What is it called when plants such as Sunflowers are used to take up pollution?",
                     opts: [
-                        "Phytoremediation: hyper-accumulating and extracting toxic heavy metals like lead and arsenic.",
-                        "Exuding subterranean bio-herbicides that sterilize all invasive weeds.",
-                        "Filtering carbon monoxide directly through fibrous stem stomata."
+                        "Phytoremediation.",
+                        "Photosynthesis.",
+                        "Germination."
                     ],
                     correct: 0,
-                    why: "The right answer is phytoremediation. Sunflower roots draw metals such as lead and arsenic out of the soil and store them inside the plant. When the plants are taken away, the poison leaves with them."
+                    why: "The right answer is phytoremediation. Sunflowers on floating rafts took radioactive metals out of pond water near Chernobyl. They work much less well in soil."
                 },
                 {
                     plant: "Lavender (Lavandula angustifolia)",
-                    cat: "Hidden Biochemical Action",
-                    q: "What hidden active chemical constituents explain Lavender's clinically proven calming effect?",
+                    cat: "Plant Chemistry",
+                    q: "Which two compounds make up most of Lavender oil?",
                     opts: [
-                        "Linalool and linalyl acetate, which directly modulate inhibitory GABA-A neurotransmitters.",
-                        "Caffeine-analog xanthines that temporarily elevate blood oxygenation.",
-                        "Menthol crystals that trigger peripheral cold-receptor shivering."
+                        "Linalool and linalyl acetate.",
+                        "Caffeine and theobromine.",
+                        "Menthol and vanillin."
                     ],
                     correct: 0,
-                    why: "The right answer is linalool and linalyl acetate. These fragrant compounds act on GABA receptors, part of the brain's own calming system. That is why the scent of lavender helps people relax."
+                    why: "The right answer is linalool and linalyl acetate. Studies suggest that lavender oil may ease anxiety, but scientists are still working out how."
                 },
                 {
                     plant: "Marigold (Tagetes patula)",
-                    cat: "Hidden Agricultural Usage",
-                    q: "How do Marigold roots organically protect vegetable gardens from underground destruction?",
+                    cat: "Agriculture",
+                    q: "How can French Marigold roots help to protect a vegetable garden?",
                     opts: [
-                        "Roots exude alpha-terthienyl, an organic nematicide killing destructive root-knot nematodes.",
-                        "Emits high-frequency ultrasonic vibrations to deter tunneling moles.",
-                        "Absorbs 90% of soil moisture to dehydrate parasitic fungal spores."
+                        "They release a chemical that can kill root-knot nematodes.",
+                        "They make high sounds that keep moles away.",
+                        "They dry out the soil so that fungi cannot grow."
                     ],
                     correct: 0,
-                    why: "The right answer is alpha-terthienyl, released by the roots. It kills root-knot nematodes, tiny worms that attack vegetable roots. That is why gardeners plant marigolds beside their crops."
+                    why: "The right answer is that they release a chemical called alpha-terthienyl. It can kill root-knot nematodes, tiny worms that attack roots. It works best when marigolds are grown in the soil before the vegetables."
                 },
                 {
                     plant: "Ghost Plant",
@@ -1015,39 +1015,39 @@ function scr_exam_questions(_season) {
             _q_bank = [
                 {
                     plant: "Witch Hazel (Hamamelis virginiana)",
-                    cat: "Hidden Medicinal Usage",
-                    q: "What medicinal active constituent makes Witch Hazel bark extract an indispensable natural remedy?",
+                    cat: "Plant Chemistry",
+                    q: "What makes Witch Hazel bark extract useful on the skin?",
                     opts: [
-                        "Rich in hamamelitannins that rapidly constrict blood vessels to heal cuts and inflammation.",
-                        "Brewed into a cardiotonic infusion that accelerates winter heart rates.",
-                        "Applied to tooth cavities to regenerate calcium enamel."
+                        "It is rich in tannins, which tighten the skin.",
+                        "It is rich in sugar, which feeds the skin.",
+                        "It is rich in caffeine, which wakes up the skin."
                     ],
                     correct: 0,
-                    why: "The right answer is hamamelitannins. These tannins tighten the skin and narrow the blood vessels, which slows bleeding and calms swelling. That is why the bark extract is used on small cuts and sore skin."
+                    why: "The right answer is that it is rich in tannins. Tannins are astringent, so they tighten the surface of the skin. Witch hazel is a traditional remedy for minor skin irritation."
                 },
                 {
                     plant: "Fly Agaric (Amanita muscaria)",
-                    cat: "Hidden Household Usage",
+                    cat: "Traditional Use",
                     q: "How was the iconic crimson Fly Agaric mushroom historically employed in medieval European homes?",
                     opts: [
-                        "Steeped in saucers of milk as an effective organic household fly insecticide.",
-                        "Dried and burned as festive Christmas incense to purify smoky rooms.",
-                        "Boiled into an indelible red textile dye for military woolen coats."
+                        "It was mixed with milk to kill flies.",
+                        "It was burned as incense at Christmas.",
+                        "It was boiled to make red dye for coats."
                     ],
                     correct: 0,
-                    why: "The right answer is a fly killer, steeped in milk. Flies came to drink and were stunned by the toxins in the mushroom. That is how Fly Agaric got its name. It is poisonous, so never taste it."
+                    why: "The right answer is that it was mixed with milk to kill flies. This was written down before the year 1256. A test in 1784 could not make it work. The mushroom is poisonous, so never taste it."
                 },
                 {
                     plant: "Goldenrod (Solidago)",
-                    cat: "General Ecological Role",
-                    q: "What crucial ecological lifeline does late-blooming Goldenrod provide in autumn?",
+                    cat: "Ecology",
+                    q: "What does late-blooming Goldenrod give to migrating Monarch butterflies?",
                     opts: [
-                        "Provides high-protein nectar and pollen vital for migrating Monarch butterflies.",
-                        "Releases airborne pheromones causing deciduous trees to shed old foliage.",
-                        "Fixes atmospheric nitrogen into deep subsoil ahead of ground freezes."
+                        "Nectar, which fuels their journey.",
+                        "Leaves, which feed their caterpillars.",
+                        "Warm shelter, where they sleep all winter."
                     ],
                     correct: 0,
-                    why: "The right answer is nectar and pollen for Monarch butterflies. Goldenrod blooms late, when most other flowers have faded. It gives the Monarchs fuel for their long journey south."
+                    why: "The right answer is nectar. Goldenrod blooms late, when most other flowers have faded. Monarchs turn the sugar into fat, which is their fuel for the long journey south."
                 },
                 {
                     plant: "Fly Agaric",
@@ -1200,39 +1200,39 @@ function scr_exam_questions(_season) {
             _q_bank = [
                 {
                     plant: "Snowdrops (Galanthus nivalis)",
-                    cat: "Hidden Pharmaceutical Breakthrough",
-                    q: "What life-changing pharmaceutical alkaloid derived from Snowdrops is prescribed for Alzheimer's care?",
+                    cat: "Medicine",
+                    q: "Which medicine from Snowdrops is used to ease the symptoms of Alzheimer's disease?",
                     opts: [
-                        "Galantamine, an acetylcholinesterase inhibitor that protects neural acetylcholine.",
-                        "Quinine, an alkaloid that prevents winter malaria fevers.",
-                        "Salicin, an organic pain-relieving precursor to commercial aspirin."
+                        "Galantamine.",
+                        "Quinine.",
+                        "Aspirin."
                     ],
                     correct: 0,
-                    why: "The right answer is galantamine. It blocks the enzyme that breaks down acetylcholine, a messenger the brain needs for memory. With more of it left, the symptoms of Alzheimer's can ease for a time."
+                    why: "The right answer is galantamine. It blocks the enzyme that breaks down acetylcholine, a messenger the brain needs for memory. It can ease symptoms for a time, but it is not a cure."
                 },
                 {
                     plant: "Chaga Fungus (Inonotus obliquus)",
-                    cat: "Hidden Medicinal Power",
-                    q: "Why is Chaga Fungus revered as one of the most potent natural antioxidant sources in existence?",
+                    cat: "Science Skills",
+                    q: "Chaga is sold as a health tonic. What does the scientific evidence say?",
                     opts: [
-                        "Concentrates massive amounts of betulinic acid and antioxidant SOD directly from birch sap.",
-                        "Produces natural bioluminescent luciferin that preserves game meat without salt.",
-                        "Yields high-starch white flour that sustained arctic indigenous expeditions."
+                        "Lab results are promising, but benefits in people are not proven.",
+                        "It has been proven to cure many serious human diseases.",
+                        "No scientist has ever studied what it contains."
                     ],
                     correct: 0,
-                    why: "The right answer is betulinic acid and antioxidants, gathered from birch. Chaga grows slowly on living birch trees for many years. It concentrates these compounds from its host, and that is why healers prized it."
+                    why: "The right answer is that benefits in people are not proven. Chaga contains antioxidants, and it gathers betulinic acid from birch. But most studies used cells or animals, not people."
                 },
                 {
                     plant: "St. John's Wort (Hypericum perforatum)",
-                    cat: "Hidden Neuro-Therapeutic Action",
-                    q: "What biochemical mechanism allows St. John's Wort to effectively alleviate mild depression?",
+                    cat: "Plant Chemistry",
+                    q: "Which compound in St. John's Wort is thought to help with mild depression?",
                     opts: [
-                        "Hyperforin and hypericin naturally inhibit the reuptake of serotonin and dopamine.",
-                        "Directly blocks adenosine receptors to mimic the wakefulness of high-dose caffeine.",
-                        "Stimulates rapid pancreatic insulin release to elevate morning blood sugar levels."
+                        "Hyperforin.",
+                        "Chlorophyll.",
+                        "Capsaicin."
                     ],
                     correct: 0,
-                    why: "The right answer is hyperforin and hypericin. They slow the reuptake of serotonin and dopamine, so these mood messengers stay active for longer. It can clash with other medicines, so always ask a doctor first."
+                    why: "The right answer is hyperforin. It is thought to affect messengers in the brain, but study results are mixed. The herb clashes with many medicines, so always ask a doctor first."
                 },
                 {
                     plant: "Holly Bush",

@@ -26,7 +26,7 @@ catalog_spring = [
         name: "Common Daisy",
         latin: "Bellis perennis",
         general_use: "Edible fresh in salads and brewed into delicate floral teas.",
-        hidden_use: "Ancient Roman field poultice ('Bruisewort') rich in anti-inflammatory saponins for healing cuts.",
+        hidden_use: "Traditional European poultice ('Bruisewort') for bruises and wounds; its extracts calm inflammation in lab tests.",
         fact: "Composite flower structure. Ray florets open at dawn and close at dusk."
     },
     {
@@ -50,7 +50,7 @@ catalog_spring = [
         name: "Ginkgo Biloba",
         latin: "Ginkgo biloba",
         general_use: "Cultivated ornamental shade tree renowned for deep urban pollution tolerance.",
-        hidden_use: "Extracts contain ginkgolides and bilobalide that enhance cerebral microcirculation and memory.",
+        hidden_use: "Leaves contain ginkgolides and bilobalide. Sold to support memory, but a large trial found it did not prevent dementia.",
         fact: "Living fossil gymnosperm unfurling fan leaves unchanged for 200 million years."
     }
 ];
@@ -69,7 +69,7 @@ catalog_summer = [
         name: "Lavender",
         latin: "Lavandula angustifolia",
         general_use: "Aromatic flavoring for teas, honeys, and soothing sleep aromatherapy.",
-        hidden_use: "Contains linalool and linalyl acetate which directly modulate GABA-A receptors; natural antiseptic.",
+        hidden_use: "Its oil is mostly linalool and linalyl acetate. Studies suggest it may ease anxiety; how it works is still being researched.",
         fact: "Fragrant Mediterranean evergreen shrub rich in essential oils and pollinator attraction."
     },
     {
@@ -77,7 +77,7 @@ catalog_summer = [
         name: "Marigold",
         latin: "Tagetes patula",
         general_use: "Companion plant in organic agriculture; petals fed to poultry to enhance natural yolk color.",
-        hidden_use: "Roots exude alpha-terthienyl, an organic nematicide that kills subterranean root-knot nematodes.",
+        hidden_use: "Roots release alpha-terthienyl, which can kill root-knot nematodes. Works best when grown in the soil before vegetables.",
         fact: "Vibrant composite blooms producing natural pyrethrum insect deterrents."
     },
     {
@@ -85,7 +85,7 @@ catalog_summer = [
         name: "Sunflower",
         latin: "Helianthus annuus",
         general_use: "Edible nutrient-dense seeds and culinary vegetable oil production.",
-        hidden_use: "Champion phytoremediator used after environmental disasters to extract lead, arsenic, and uranium.",
+        hidden_use: "Used in phytoremediation: floating sunflowers took radioactive metals from ponds near Chernobyl. Far less useful in soil.",
         fact: "Displays heliotropism in youth, actively tracking the arc of the summer sun across the sky."
     }
 ];
@@ -96,7 +96,7 @@ catalog_autumn = [
         name: "Fly Agaric",
         latin: "Amanita muscaria",
         general_use: "Iconic forest toadstool forming beneficial mycorrhizal networks with birch and pine.",
-        hidden_use: "Contains muscimol; historically steeped in saucers of milk as an organic household fly insecticide.",
+        hidden_use: "Contains muscimol. Historically mixed with milk to kill flies, though a test in 1784 could not make it work.",
         fact: "Iconic crimson-capped fungus with white veil remnants, steeped in Siberian shamanic folklore."
     },
     {
@@ -112,14 +112,14 @@ catalog_autumn = [
         name: "Witch Hazel",
         latin: "Hamamelis virginiana",
         general_use: "Fragrant winter-blooming garden shrub bearing spider-like golden ribbons.",
-        hidden_use: "Bark distilled into a medicinal astringent rich in hamamelitannins that rapidly constrict blood vessels.",
+        hidden_use: "Bark is rich in astringent tannins that tighten the skin; a traditional remedy for minor skin irritation.",
         fact: "Blooms in late autumn as leaves drop, ejecting ripe seed capsules up to 30 feet away."
     },
     {
         id: "autumn_04",
         name: "Goldenrod",
         latin: "Solidago",
-        general_use: "Vital high-protein nectar and pollen lifeline for migrating Monarch butterflies.",
+        general_use: "Vital late nectar source for migrating Monarch butterflies; its pollen feeds autumn bees.",
         hidden_use: "Historically brewed as a diuretic tea to dissolve kidney stones and relieve urinary tract inflammation.",
         fact: "Often mistakenly blamed for seasonal allergies; its heavy pollen is carried solely by insects."
     }
@@ -139,7 +139,7 @@ catalog_winter = [
         name: "St. John's Wort",
         latin: "Hypericum perforatum",
         general_use: "Herbal tea plant; flowers infused in olive oil to create a vibrant ruby-red topical wound salve.",
-        hidden_use: "Leaf dots contain hypericin and hyperforin, potent natural reuptake inhibitors for depression.",
+        hidden_use: "Contains hypericin and hyperforin, studied for mild depression with mixed results. It clashes with many medicines.",
         fact: "Translucent dots on petals are glandular storage vesicles containing concentrated essential resin."
     },
     {
@@ -147,7 +147,7 @@ catalog_winter = [
         name: "Chaga Fungus",
         latin: "Inonotus obliquus",
         general_use: "Charcoal-like birch parasitic conk brewed into an earthy vanilla-scented herbal tonic.",
-        hidden_use: "Contains massive concentrations of betulinic acid and antioxidant SOD from birch tree sap.",
+        hidden_use: "Contains antioxidants and betulinic acid gathered from birch. Its health benefits in people are not proven.",
         fact: "Sterile mycelial conk surviving arctic temperatures by drawing and concentrating birch host sap."
     },
     {
@@ -155,7 +155,7 @@ catalog_winter = [
         name: "Snowdrops",
         latin: "Galanthus nivalis",
         general_use: "First late-winter bloom, piercing through frozen ground to signal the coming thaw.",
-        hidden_use: "Source of the pharmaceutical alkaloid galantamine, prescribed globally to treat Alzheimer's disease.",
+        hidden_use: "Source of galantamine, a medicine that can ease the symptoms of Alzheimer's disease. It is not a cure.",
         fact: "Produces specialized antifreeze proteins in sap, preventing ice crystals from rupturing cell walls."
     }
 ];
